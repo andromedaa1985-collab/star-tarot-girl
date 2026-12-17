@@ -6,8 +6,8 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express, { type Request } from "express";
-import { getOptionalUser, registerAuthRoutes } from "../api/authRoutes.js";
-import { registerEntitlementRoutes } from "../api/entitlementRoutes.js";
+import { getOptionalUser, registerAuthRoutes } from "../api/_authRoutes.js";
+import { registerEntitlementRoutes } from "../api/_entitlementRoutes.js";
 import { runWithRequestDeadline } from "../api/_requestDeadline.js";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));

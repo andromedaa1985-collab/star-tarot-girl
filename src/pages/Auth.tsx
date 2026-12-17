@@ -122,7 +122,7 @@ export default function Auth() {
             <div className="mb-5 flex items-center gap-3"><Sparkles size={25} className="text-apple-accent" aria-hidden="true" /><p className="font-serif text-3xl font-semibold">塔罗少女</p><span className="rail-muted">Tarot Girl</span></div>
             <h1 className="text-balance font-serif text-3xl font-medium leading-[1.5] sm:text-4xl">每一段心情，<br className="hidden lg:block" />都可以有迹可循。</h1>
             <p className="rail-body mt-4 max-w-sm text-pretty text-apple-text-muted">让牌迹、日记和那些细小的变化，留在属于你的账户里。</p>
-            <img src="/detail-card-hero.png" alt="" width="1254" height="1254" className="mt-8 hidden aspect-square w-64 rounded-t-[44%] rounded-b-2xl object-cover lg:block" />
+            <img src="/detail-card-hero.webp" alt="" width="960" height="960" decoding="async" className="mt-8 hidden aspect-square w-64 rounded-t-[44%] rounded-b-2xl object-cover lg:block" />
           </aside>
 
           <section aria-label={authState.status === 'anonymous' || authState.status === 'reauth' ? '邮箱账户登录与注册' : '当前塔罗少女账户'} className="rail-panel mx-auto w-full max-w-[440px] sm:p-8">
@@ -154,7 +154,7 @@ export default function Auth() {
                 <p className="rail-body mt-6 text-pretty text-apple-text-muted">进入应用后，可在设置中同步或恢复云端存档，接着记录你的今天。</p>
                 {notice && <NoticeMessage notice={notice} />}
                 <div className="mt-7 grid gap-3">
-                  <button type="button" disabled={busy} onClick={() => { markLandingIntroSeen(); window.location.href = nextPath; }} className="rail-button w-full">进入应用<ArrowRight size={18} aria-hidden="true" /></button>
+                  <button type="button" disabled={busy} onClick={() => { markLandingIntroSeen(); navigate(nextPath); }} className="rail-button w-full">进入应用<ArrowRight size={18} aria-hidden="true" /></button>
                   <button type="button" disabled={busy} onClick={handleSwitchAccount} className="rail-button-secondary w-full">切换账户</button>
                 </div>
               </div>
@@ -207,8 +207,14 @@ function getActivationMessage(mode: AuthMode, source: string) {
 
 function normalizeNextPath(value: string | null) {
   if (!value) return '/app';
-  try { const decoded = decodeURIComponent(value); return decoded.startsWith('/app') ? decoded : '/app'; }
-  catch { return value.startsWith('/app') ? value : '/app'; }
+  const isSafeAppPath = (candidate: string) =>
+    candidate === '/app' || candidate.startsWith('/app/') || candidate.startsWith('/app?');
+  try {
+    const decoded = decodeURIComponent(value);
+    return isSafeAppPath(decoded) ? decoded : '/app';
+  } catch {
+    return isSafeAppPath(value) ? value : '/app';
+  }
 }
 
 function AuthInput({ icon, label, value, onChange, placeholder, type = 'text', autoComplete, disabled, required, minLength, describedBy }: {

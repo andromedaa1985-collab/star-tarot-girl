@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useAppContext } from '../store';
 import { COLLECTION_CARDS, getCollectionCardArtwork, RARITY_DETAILS } from '../lib/collectionCards';
+import './CollectionDropNotice.css';
 
 /** An earned card never interrupts the conversation with a modal. */
 export default function CollectionDropNotice() {

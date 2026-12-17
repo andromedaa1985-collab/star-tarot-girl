@@ -261,6 +261,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const collectionDropsRef = React.useRef(collectionDrops);
   const [latestCardDrop, setLatestCardDrop] = useState<NewCollectionCardDrop | null>(null);
   const mountedRef = React.useRef(true);
+  const persistenceReadyRef = React.useRef(false);
   React.useEffect(() => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
@@ -357,10 +358,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const deadlines = [membership.expiresAt, membership.testerExpiresAt, ...Object.values(membership.featureExpiresAt)]
       .map(value => Date.parse(value || '')).filter(value => Number.isFinite(value) && value > now);
     if (!deadlines.length) return;
-    const refresh = () => setMembership(current => ({ ...current }));
-    const timer = window.setTimeout(refresh, Math.min(Math.min(...deadlines) - now + 25, 2_147_483_647));
-    window.addEventListener('focus', refresh);
-    return () => { window.clearTimeout(timer); window.removeEventListener('focus', refresh); };
+    const nextDeadline = Math.min(...deadlines);
+    const refreshIfExpired = () => {
+      if (Date.now() >= nextDeadline) setMembership(current => ({ ...current }));
+    };
+    const timer = window.setTimeout(refreshIfExpired, Math.min(nextDeadline - now + 25, 2_147_483_647));
+    window.addEventListener('focus', refreshIfExpired);
+    return () => { window.clearTimeout(timer); window.removeEventListener('focus', refreshIfExpired); };
   }, [membership]);
   const [engagement, setEngagement] = useState<EngagementState>(() => {
     const saved = localStorage.getItem('engagement');
@@ -412,146 +416,156 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     void trackAnalyticsEvent(latestEvent);
   }, [appEvents]);
 
+  const persistIfHydrated = (key: string, value: string) => {
+    if (!persistenceReadyRef.current) return;
+    persistWorkspaceValue(key, value);
+  };
+
   React.useEffect(() => {
-    persistWorkspaceValue('theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
+    persistIfHydrated('theme', theme);
   }, [theme]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('bondExp', JSON.stringify(bondExp));
+    persistIfHydrated('bondExp', JSON.stringify(bondExp));
   }, [bondExp]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('bondLevel', JSON.stringify(bondLevel));
+    persistIfHydrated('bondLevel', JSON.stringify(bondLevel));
   }, [bondLevel]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('energy', JSON.stringify(energy));
+    persistIfHydrated('energy', JSON.stringify(energy));
   }, [energy]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('fragments', JSON.stringify(fragments));
+    persistIfHydrated('fragments', JSON.stringify(fragments));
   }, [fragments]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('collectionDrops', JSON.stringify(collectionDrops));
+    persistIfHydrated('collectionDrops', JSON.stringify(collectionDrops));
   }, [collectionDrops]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('messages', JSON.stringify(messages));
+    persistIfHydrated('messages', JSON.stringify(messages));
   }, [messages]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('cardImage', JSON.stringify(cardImage));
+    persistIfHydrated('cardImage', JSON.stringify(cardImage));
   }, [cardImage]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('communityPosts', JSON.stringify(communityPosts));
+    persistIfHydrated('communityPosts', JSON.stringify(communityPosts));
   }, [communityPosts]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('settings', JSON.stringify(settings));
+    persistIfHydrated('settings', JSON.stringify(settings));
   }, [settings]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('userName', JSON.stringify(userName));
+    persistIfHydrated('userName', JSON.stringify(userName));
   }, [userName]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('preferredAddress', JSON.stringify(preferredAddress));
+    persistIfHydrated('preferredAddress', JSON.stringify(preferredAddress));
   }, [preferredAddress]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('preferredAddressPromptDismissed', JSON.stringify(preferredAddressPromptDismissed));
+    persistIfHydrated('preferredAddressPromptDismissed', JSON.stringify(preferredAddressPromptDismissed));
   }, [preferredAddressPromptDismissed]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('userAvatar', JSON.stringify(userAvatar));
+    persistIfHydrated('userAvatar', JSON.stringify(userAvatar));
   }, [userAvatar]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('companionOutfit', JSON.stringify(companionOutfit));
+    persistIfHydrated('companionOutfit', JSON.stringify(companionOutfit));
   }, [companionOutfit]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('baziResult', JSON.stringify(baziResult));
+    persistIfHydrated('baziResult', JSON.stringify(baziResult));
   }, [baziResult]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('baziFormData', JSON.stringify(baziFormData));
+    persistIfHydrated('baziFormData', JSON.stringify(baziFormData));
   }, [baziFormData]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('baziMessages', JSON.stringify(baziMessages));
+    persistIfHydrated('baziMessages', JSON.stringify(baziMessages));
   }, [baziMessages]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('profiles', JSON.stringify(profiles));
+    persistIfHydrated('profiles', JSON.stringify(profiles));
   }, [profiles]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('activeProfileId', JSON.stringify(activeProfileId));
+    persistIfHydrated('activeProfileId', JSON.stringify(activeProfileId));
   }, [activeProfileId]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('simulatorState', JSON.stringify(simulatorState));
+    persistIfHydrated('simulatorState', JSON.stringify(simulatorState));
   }, [simulatorState]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('tarotReadings', JSON.stringify(tarotReadings));
+    persistIfHydrated('tarotReadings', JSON.stringify(tarotReadings));
   }, [tarotReadings]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('simulationHistory', JSON.stringify(simulationHistory));
+    persistIfHydrated('simulationHistory', JSON.stringify(simulationHistory));
   }, [simulationHistory]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('diaryEntries', JSON.stringify(diaryEntries));
+    persistIfHydrated('diaryEntries', JSON.stringify(diaryEntries));
   }, [diaryEntries]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('reviewHistory', JSON.stringify(reviewHistory));
+    persistIfHydrated('reviewHistory', JSON.stringify(reviewHistory));
   }, [reviewHistory]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('guardianMessages', JSON.stringify(guardianMessages));
+    persistIfHydrated('guardianMessages', JSON.stringify(guardianMessages));
   }, [guardianMessages]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('dailyLetter', JSON.stringify(dailyLetter));
+    persistIfHydrated('dailyLetter', JSON.stringify(dailyLetter));
   }, [dailyLetter]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('dailyLetterDate', JSON.stringify(dailyLetterDate));
+    persistIfHydrated('dailyLetterDate', JSON.stringify(dailyLetterDate));
   }, [dailyLetterDate]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('dailyRewardDate', JSON.stringify(dailyRewardDate));
+    persistIfHydrated('dailyRewardDate', JSON.stringify(dailyRewardDate));
   }, [dailyRewardDate]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('checkInStreak', JSON.stringify(checkInStreak));
+    persistIfHydrated('checkInStreak', JSON.stringify(checkInStreak));
   }, [checkInStreak]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('lastCheckInDate', JSON.stringify(lastCheckInDate));
+    persistIfHydrated('lastCheckInDate', JSON.stringify(lastCheckInDate));
   }, [lastCheckInDate]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('membership', JSON.stringify(membership));
+    persistIfHydrated('membership', JSON.stringify(membership));
   }, [membership]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('engagement', JSON.stringify(engagement));
+    persistIfHydrated('engagement', JSON.stringify(engagement));
   }, [engagement]);
 
   React.useEffect(() => {
-    persistWorkspaceValue('appEvents', JSON.stringify(appEvents));
+    persistIfHydrated('appEvents', JSON.stringify(appEvents));
   }, [appEvents]);
+
+  React.useEffect(() => {
+    persistenceReadyRef.current = true;
+    return () => { persistenceReadyRef.current = false; };
+  }, []);
 
   React.useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -574,43 +588,51 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     energy,
   ]);
 
+  const contextValue = React.useMemo<AppState>(() => ({
+    bondExp, setBondExp,
+    bondLevel, setBondLevel,
+    energy, setEnergy,
+    fragments, setFragments,
+    collectionDrops, awardConversationCard, latestCardDrop, dismissCardDrop,
+    messages, setMessages,
+    cardImage, setCardImage,
+    communityPosts, setCommunityPosts,
+    settings, setSettings,
+    userName, setUserName,
+    preferredAddress, setPreferredAddress,
+    preferredAddressPromptDismissed, setPreferredAddressPromptDismissed,
+    userAvatar, setUserAvatar,
+    companionOutfit, setCompanionOutfit,
+    theme, setTheme,
+    baziResult, setBaziResult,
+    baziFormData, setBaziFormData,
+    baziMessages, setBaziMessages,
+    profiles, setProfiles,
+    activeProfileId, setActiveProfileId,
+    simulatorState, setSimulatorState,
+    tarotReadings, setTarotReadings,
+    simulationHistory, setSimulationHistory,
+    diaryEntries, setDiaryEntries,
+    reviewHistory, setReviewHistory,
+    guardianMessages, setGuardianMessages,
+    dailyLetter, setDailyLetter,
+    dailyLetterDate, setDailyLetterDate,
+    dailyRewardDate, setDailyRewardDate,
+    checkInStreak, setCheckInStreak,
+    lastCheckInDate, setLastCheckInDate,
+    membership, setMembership,
+    engagement, setEngagement,
+    appEvents, setAppEvents,
+  }), [
+    bondExp, bondLevel, energy, fragments, collectionDrops, awardConversationCard, latestCardDrop, dismissCardDrop,
+    messages, cardImage, communityPosts, settings, userName, preferredAddress, preferredAddressPromptDismissed,
+    userAvatar, companionOutfit, theme, baziResult, baziFormData, baziMessages, profiles, activeProfileId,
+    simulatorState, tarotReadings, simulationHistory, diaryEntries, reviewHistory, guardianMessages,
+    dailyLetter, dailyLetterDate, dailyRewardDate, checkInStreak, lastCheckInDate, membership, engagement, appEvents,
+  ]);
+
   return (
-    <AppContext.Provider value={{
-      bondExp, setBondExp,
-      bondLevel, setBondLevel,
-      energy, setEnergy,
-      fragments, setFragments,
-      collectionDrops, awardConversationCard, latestCardDrop, dismissCardDrop,
-      messages, setMessages,
-      cardImage, setCardImage,
-      communityPosts, setCommunityPosts,
-      settings, setSettings,
-      userName, setUserName,
-      preferredAddress, setPreferredAddress,
-      preferredAddressPromptDismissed, setPreferredAddressPromptDismissed,
-      userAvatar, setUserAvatar,
-      companionOutfit, setCompanionOutfit,
-      theme, setTheme,
-      baziResult, setBaziResult,
-      baziFormData, setBaziFormData,
-      baziMessages, setBaziMessages,
-      profiles, setProfiles,
-      activeProfileId, setActiveProfileId,
-      simulatorState, setSimulatorState,
-      tarotReadings, setTarotReadings,
-      simulationHistory, setSimulationHistory,
-      diaryEntries, setDiaryEntries,
-      reviewHistory, setReviewHistory,
-      guardianMessages, setGuardianMessages,
-      dailyLetter, setDailyLetter,
-      dailyLetterDate, setDailyLetterDate,
-      dailyRewardDate, setDailyRewardDate,
-      checkInStreak, setCheckInStreak,
-      lastCheckInDate, setLastCheckInDate,
-      membership, setMembership,
-      engagement, setEngagement,
-      appEvents, setAppEvents
-    }}>
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

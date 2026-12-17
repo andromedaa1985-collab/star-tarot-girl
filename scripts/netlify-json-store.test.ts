@@ -3,7 +3,7 @@ import { after, afterEach, before, test } from "node:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { NETLIFY_STORAGE_TIMEOUT_MS, readStoreJson, writeStoreJson, readVersionedStoreJson, compareAndSetStoreJson, updateStoreJson } from "../api/jsonStore.js";
+import { NETLIFY_STORAGE_TIMEOUT_MS, readStoreJson, writeStoreJson, readVersionedStoreJson, compareAndSetStoreJson, updateStoreJson } from "../api/_jsonStore.js";
 import { PERSISTENT_STORE_TIMEOUT_MS, RequestDeadlineError, runWithRequestDeadline } from "../api/_requestDeadline.js";
 import { ACCOUNT_REQUEST_TIMEOUT_MS } from "../src/lib/accountClient.js";
 

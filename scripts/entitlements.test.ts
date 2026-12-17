@@ -6,9 +6,9 @@ import type { Server } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { applyPlanEntitlement, registerEntitlementRoutes, restoreLegacyCoupleFeatureAccess } from '../api/entitlementRoutes';
-import { registerAuthRoutes } from '../api/authRoutes';
-import { writeStoreJson } from '../api/jsonStore';
+import { applyPlanEntitlement, registerEntitlementRoutes, restoreLegacyCoupleFeatureAccess } from '../api/_entitlementRoutes';
+import { registerAuthRoutes } from '../api/_authRoutes';
+import { writeStoreJson } from '../api/_jsonStore';
 import {
   activatePlusDays,
   addFeatureUnlock,

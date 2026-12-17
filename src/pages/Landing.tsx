@@ -65,7 +65,7 @@ export default function Landing() {
           </div>
           <figure className="mx-auto w-full max-w-[440px] lg:justify-self-end">
             <div className="overflow-hidden rounded-t-[44%] rounded-b-3xl border border-apple-border bg-apple-surface p-2 sm:p-3">
-              <img src="/detail-card-hero.png" alt="塔罗少女站在星空与塔罗牌之间，等待与你相遇" width="1254" height="1254" fetchPriority="high" className="aspect-[4/5] w-full rounded-t-[44%] rounded-b-2xl object-cover object-center" />
+              <img src="/detail-card-hero.webp" alt="塔罗少女站在星空与塔罗牌之间，等待与你相遇" width="960" height="960" fetchPriority="high" decoding="async" className="aspect-[4/5] w-full rounded-t-[44%] rounded-b-2xl object-cover object-center" />
             </div>
             <figcaption className="mt-4 flex items-center justify-between gap-4 px-1">
               <span className="font-serif text-base">有星光，也有你的答案。</span>

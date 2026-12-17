@@ -12,8 +12,8 @@ export async function aiFetch(type: 'bazi' | 'guardian' | 'simulator' | 'diary_r
     body: JSON.stringify({ ...payload, entitlement: { type } }),
   });
   if (response.ok && session) {
-    const data = await response.clone().json();
-    if (data.entitlement && isCurrentAccountSession(session) && typeof window !== 'undefined') {
+    const data = await response.clone().json().catch(() => null);
+    if (data?.entitlement && isCurrentAccountSession(session) && typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(ENTITLEMENT_UPDATED_EVENT, { detail: { userId: session.user.id, snapshot: data.entitlement } }));
     }
   }

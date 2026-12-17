@@ -3,7 +3,7 @@ import { after, afterEach, before, test } from "node:test";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { connectLambda } from "@netlify/blobs";
-import { readStoreJson } from "../api/jsonStore.js";
+import { readStoreJson } from "../api/_jsonStore.js";
 
 const realFetch = globalThis.fetch;
 const root = process.cwd();

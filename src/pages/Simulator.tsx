@@ -1,5 +1,6 @@
 import { aiFetch } from '../lib/aiClient';
 import React, { useEffect, useRef, useState } from 'react';
+import '../simulator.css';
 import { useReducedMotion } from 'motion/react';
 import {
   ArrowRight,

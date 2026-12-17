@@ -17,6 +17,7 @@ import {
 import { formatAppDateTime, getTrustedNow, useTrustedTime } from '../lib/trustedTime';
 import { getUserSegment } from '../lib/engagement';
 import { normalizeUserAddress } from '../lib/aiPrompting';
+import { compressAvatarFile } from '../lib/avatarImage';
 import { VISIBLE_SHOP_PLANS } from '../lib/pricing';
 import { getPlanPeriodLabel, getPlanTerms, getProfilePurchaseAuthPath } from '../lib/purchaseFlow';
 import { getBackupSummary, type BackupSummary } from '../lib/appBackup';
@@ -81,6 +82,7 @@ export default function Profile() {
   const [editName, setEditName] = useState(userName);
   const [editPreferredAddress, setEditPreferredAddress] = useState(preferredAddress);
   const [editAvatar, setEditAvatar] = useState(userAvatar);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupSummary, setBackupSummary] = useState<BackupSummary | null>(() => {
     try { return getBackupSummary(); } catch { return null; }
@@ -148,14 +150,16 @@ export default function Profile() {
     setIsEditing(false);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setEditAvatar(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    e.target.value = '';
+    if (!file) return;
+    setAvatarError(null);
+    try {
+      const compressed = await compressAvatarFile(file);
+      setEditAvatar(compressed);
+    } catch (error: any) {
+      setAvatarError(error?.message || '头像处理失败，请换一张图片重试。');
     }
   };
 
@@ -357,7 +361,7 @@ export default function Profile() {
           {preferredAddress && <p className="rail-muted mt-1">{preferredAddress}</p>}
           <p className="rail-muted mt-1 break-all">{getStoredAccountSession()?.user.email || '本机账户 · 登录后可同步云端存档'}</p>
         </div>
-        <button type="button" onClick={() => { setEditName(userName); setEditPreferredAddress(preferredAddress); setEditAvatar(userAvatar); setIsEditing(true); }} className="rail-button-secondary w-full sm:w-auto"><Edit2 size={16} />编辑资料</button>
+        <button type="button" onClick={() => { setEditName(userName); setEditPreferredAddress(preferredAddress); setEditAvatar(userAvatar); setAvatarError(null); setIsEditing(true); }} className="rail-button-secondary w-full sm:w-auto"><Edit2 size={16} />编辑资料</button>
       </section>
 
       <section className="mb-8" aria-labelledby="my-records-heading">
@@ -473,6 +477,11 @@ export default function Profile() {
                     </button>
                   ))}
                 </div>
+                {avatarError && (
+                  <p role="alert" className="mt-2 text-xs text-red-500">
+                    {avatarError}
+                  </p>
+                )}
               </div>
 
               <button 

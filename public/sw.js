@@ -1,17 +1,20 @@
 const CACHE_PREFIX = "astro-rail-pwa-";
-const CACHE_NAME = `${CACHE_PREFIX}v5-20261017`;
+const CACHE_NAME = `${CACHE_PREFIX}v6-20261217`;
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/railstar-app-icon-no-text.png",
-  "/railstar-app-icon.png",
+  "/favicon-32.png",
+  "/icon-192.png",
   "/tarot/mecha-v1/back-640.webp",
   "/default-pet.png",
 ];
 const NETWORK_FIRST_PATHS = new Set([
   "/manifest.webmanifest",
-  "/railstar-app-icon-no-text.png",
-  "/railstar-app-icon.png",
+  "/favicon-32.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
 ]);
 
 function canCache(response) {

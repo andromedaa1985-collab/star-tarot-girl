@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react';
 import clsx from 'clsx';
+import './CompanionSprite.css';
 
 export type CompanionOutfitId = 'auto' | 'moon' | 'moon-oracle' | 'star-cloak' | 'academy-tarot' | 'glass-robe';
 export type CompanionExpression = 'idle' | 'thinking' | 'drawing' | 'happy' | 'memory';
@@ -12,27 +14,27 @@ type OutfitAsset = {
 
 const OUTFIT_ASSETS: Record<Exclude<CompanionOutfitId, 'auto'>, OutfitAsset> = {
   moon: {
-    src: '/outfits/chibi/moon-chibi.png',
+    src: '/outfits/chibi/moon-chibi.webp',
     accent: '#8db7ff',
     glow: 'rgba(141,183,255,0.34)',
   },
   'moon-oracle': {
-    src: '/outfits/chibi/moon-oracle-chibi.png',
+    src: '/outfits/chibi/moon-oracle-chibi.webp',
     accent: '#f4cf83',
     glow: 'rgba(244,207,131,0.36)',
   },
   'star-cloak': {
-    src: '/outfits/chibi/star-cloak-chibi.png',
+    src: '/outfits/chibi/star-cloak-chibi.webp',
     accent: '#88a8ff',
     glow: 'rgba(136,168,255,0.34)',
   },
   'academy-tarot': {
-    src: '/outfits/chibi/academy-tarot-chibi.png',
+    src: '/outfits/chibi/academy-tarot-chibi.webp',
     accent: '#c28a3b',
     glow: 'rgba(194,138,59,0.32)',
   },
   'glass-robe': {
-    src: '/outfits/chibi/glass-robe-chibi.png',
+    src: '/outfits/chibi/glass-robe-chibi.webp',
     accent: '#b7a8ff',
     glow: 'rgba(183,168,255,0.34)',
   },
@@ -121,84 +123,10 @@ export default function CompanionSprite({
       aria-label={label || '塔罗少女 Q 版桌宠'}
       data-expression={expression}
       data-action={resolvedAction}
+      style={{ '--companion-glow': asset.glow } as CSSProperties}
       className={clsx('companion-sprite block h-full w-full overflow-visible', `companion-action-${resolvedAction}`, className)}
     >
-      <style>
-        {`
-          .companion-sprite {
-            position: relative;
-            isolation: isolate;
-          }
-          .companion-sprite::before {
-            content: '';
-            position: absolute;
-            inset: 10% 5% 4%;
-            z-index: -1;
-            border-radius: 999px;
-            background: radial-gradient(circle at 50% 38%, ${asset.glow}, transparent 62%);
-            filter: blur(8px);
-          }
-          .companion-sprite .companion-image {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            object-position: center bottom;
-            transform-origin: center bottom;
-            filter: drop-shadow(0 16px 20px rgba(31, 22, 12, 0.18));
-            user-select: none;
-            pointer-events: none;
-          }
-          @media (prefers-reduced-motion: no-preference) {
-            .companion-action-float .companion-image {
-              animation: companionImageFloat 4.6s ease-in-out infinite;
-            }
-            .companion-action-wave .companion-image {
-              animation: companionImageWave 2.5s ease-in-out infinite;
-            }
-            .companion-action-read .companion-image {
-              animation: companionImageRead 3s ease-in-out infinite;
-            }
-            .companion-action-draw .companion-image {
-              animation: companionImageDraw 1.55s ease-in-out infinite;
-            }
-            .companion-action-remember .companion-image {
-              animation: companionImageRemember 3.2s ease-in-out infinite;
-            }
-            .companion-action-celebrate .companion-image {
-              animation: companionImageCelebrate 2.2s ease-in-out infinite;
-            }
-          }
-          @keyframes companionImageFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4%); }
-          }
-          @keyframes companionImageWave {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            35% { transform: translateY(-2%) rotate(-2.2deg); }
-            70% { transform: translateY(-1%) rotate(1.4deg); }
-          }
-          @keyframes companionImageRead {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            45% { transform: translateY(-2%) rotate(-1.2deg); }
-          }
-          @keyframes companionImageDraw {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-5%) scale(1.025); }
-          }
-          @keyframes companionImageRemember {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            48% { transform: translateY(-2%) rotate(1.6deg); }
-          }
-          @keyframes companionImageCelebrate {
-            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-            32% { transform: translateY(-5%) rotate(-1.4deg) scale(1.03); }
-            68% { transform: translateY(-2%) rotate(1.2deg) scale(1.01); }
-          }
-        `}
-      </style>
-      <img className="companion-image" src={asset.src} alt="" aria-hidden="true" draggable={false} />
+      <img className="companion-image" src={asset.src} alt="" aria-hidden="true" draggable={false} decoding="async" />
     </div>
   );
 }

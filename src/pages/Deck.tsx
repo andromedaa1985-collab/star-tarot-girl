@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
+import '../deck.css';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import PageHeader from '../components/ui/PageHeader';
 import { TAROT_CARDS, getTarotArtworkSrcSet, resolveTarotArtwork } from '../lib/tarotDeck';

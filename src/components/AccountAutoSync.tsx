@@ -12,11 +12,26 @@ function signatureKey(userId: string) {
   return `${SIGNATURE_PREFIX}${userId}`;
 }
 
-function getArchiveSignature() {
+function fingerprintBackupData(raw: string) {
+  // Dual independent 64-bit FNV-1a hashes + byte length keep the stored sync
+  // signature under 50 bytes instead of duplicating the full archive in localStorage.
+  let h1 = 0xcbf29ce484222325n;
+  let h2 = 0x100000001b3n ^ BigInt(raw.length);
+  const prime = 0x100000001b3n;
+  const mask = 0xffffffffffffffffn;
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = BigInt(raw.charCodeAt(i));
+    h1 = ((h1 ^ code) * prime) & mask;
+    h2 = ((h2 ^ (code + BigInt(i & 255))) * prime) & mask;
+  }
+  return `v2:${raw.length}:${h1.toString(16).padStart(16, '0')}${h2.toString(16).padStart(16, '0')}`;
+}
+
+export function getArchiveSignature() {
   const backup = createAppBackup();
   return {
     backup,
-    signature: JSON.stringify(backup.data),
+    signature: fingerprintBackupData(JSON.stringify(backup.data)),
   };
 }
 

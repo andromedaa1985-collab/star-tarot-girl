@@ -15,8 +15,24 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
+    app.use((_req, res, next) => {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+      res.setHeader("X-Frame-Options", "DENY");
+      next();
+    });
+    app.use(express.static(distPath, {
+      setHeaders: (res, filePath) => {
+        const normalized = filePath.replace(/\\/g, "/");
+        if (normalized.includes("/assets/") || normalized.includes("/tarot/mecha-v1/")) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (normalized.endsWith("/sw.js") || normalized.endsWith("/index.html") || normalized.endsWith("/manifest.webmanifest")) {
+          res.setHeader("Cache-Control", "no-cache, must-revalidate");
+        }
+      },
+    }));
     app.get("*", (_req, res) => {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
       res.sendFile(path.join(distPath, "index.html"));
     });
   }

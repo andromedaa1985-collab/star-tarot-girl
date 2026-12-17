@@ -180,6 +180,7 @@ const getCompanionAction = (expression: CompanionExpression, outfit: CompanionOu
 };
 
 const DRAW_ANIMATION_MIN_MS = 4800;
+const DRAW_ANIMATION_REDUCED_MS = 350;
 
 const getAutoCompanionOutfit = (level: number) =>
   COMPANION_OUTFITS.filter((outfit) => outfit.id !== 'auto' && outfit.minLevel <= level)
@@ -1443,6 +1444,12 @@ export default function Home() {
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [scrollControlsActive, setScrollControlsActive] = useState(false);
   const [isDrawingCards, setIsDrawingCards] = useState(false);
+  const drawSkipResolverRef = useRef<(() => void) | null>(null);
+  const skipDrawAnimation = () => {
+    const resolver = drawSkipResolverRef.current;
+    drawSkipResolverRef.current = null;
+    resolver?.();
+  };
   const [drawingCards, setDrawingCards] = useState<DrawnCard[]>([]);
   const [autoScrollOnNextMessage, setAutoScrollOnNextMessage] = useState(false);
   const [floatingExp, setFloatingExp] = useState<number | null>(null);
@@ -2207,8 +2214,17 @@ export default function Home() {
     }
 
     const drawingElapsed = Date.now() - drawingStartedAt;
-    if (shouldDraw && drawingElapsed < DRAW_ANIMATION_MIN_MS) {
-      await new Promise((resolve) => window.setTimeout(resolve, DRAW_ANIMATION_MIN_MS - drawingElapsed));
+    const minDrawDurationMs = reducedMotion ? DRAW_ANIMATION_REDUCED_MS : DRAW_ANIMATION_MIN_MS;
+    if (shouldDraw && drawingElapsed < minDrawDurationMs) {
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          window.clearTimeout(timer);
+          if (drawSkipResolverRef.current === done) drawSkipResolverRef.current = null;
+          resolve();
+        };
+        const timer = window.setTimeout(done, minDrawDurationMs - drawingElapsed);
+        drawSkipResolverRef.current = done;
+      });
     }
 
     const answerTrace = createGenerationTrace(shouldReadDraw ? 'tarot' : 'tarot_followup', {
@@ -3105,7 +3121,7 @@ export default function Home() {
           )}
 
           {conversationOpen && <div className="relative">
-            <DrawCardAnimation active={isDrawingCards} image={cardImage} cards={drawingCards} compact />
+            <DrawCardAnimation active={isDrawingCards} image={cardImage} cards={drawingCards} compact onSkip={skipDrawAnimation} />
             {isThinking && <p role="status" className="flex items-center justify-center gap-2 py-3 text-sm text-apple-text-muted"><Loader2 size={16} className="animate-spin" aria-hidden="true" />塔罗少女正在解读…</p>}
           </div>}
 
@@ -3474,12 +3490,14 @@ function DrawCardAnimation({
   images = [],
   cards = [],
   compact,
+  onSkip,
 }: {
   active: boolean;
   image: string;
   images?: string[];
   cards?: DrawnCard[];
   compact: boolean;
+  onSkip?: () => void;
 }) {
   if (typeof document === 'undefined') return null;
 
@@ -3655,6 +3673,15 @@ function DrawCardAnimation({
               >
                 正在翻开 {drawCount} 张牌
               </motion.div>
+            )}
+            {onSkip && (
+              <button
+                type="button"
+                onClick={onSkip}
+                className="pointer-events-auto absolute -bottom-14 rounded-full border border-white/18 bg-[#111621]/76 px-4 py-2 text-xs font-medium text-[#fff7e8]/85 shadow-[0_10px_28px_rgba(0,0,0,0.34)] backdrop-blur-xl transition-colors hover:bg-[#1a2232]/90 hover:text-white"
+              >
+                跳过动画
+              </button>
             )}
           </div>
         </motion.div>

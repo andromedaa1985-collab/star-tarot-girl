@@ -4,9 +4,9 @@ import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { Server } from 'node:http';
 import express from 'express';
-import { registerAuthRoutes } from '../api/authRoutes';
-import { prepareChatEntitlementCharge, registerEntitlementRoutes } from '../api/entitlementRoutes';
-import { readStoreJson, writeStoreJson } from '../api/jsonStore';
+import { registerAuthRoutes } from '../api/_authRoutes';
+import { prepareChatEntitlementCharge, registerEntitlementRoutes } from '../api/_entitlementRoutes';
+import { readStoreJson, writeStoreJson } from '../api/_jsonStore';
 import {
   activatePlusDays, activateTesterAccess, addDailyFortuneDeepCredits, addFeatureUnlock,
   canStartPlusTrial, defaultMembership, getMembershipLabel, getPlusDaysLeft,

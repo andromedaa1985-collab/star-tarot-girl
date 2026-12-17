@@ -37,7 +37,14 @@ const TOKEN_KEY = 'astroRailAnalyticsAdminToken';
 export default function Analytics() {
   const initialToken = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get('token') || localStorage.getItem(TOKEN_KEY) || '';
+    const urlToken = params.get('token');
+    if (urlToken) {
+      params.delete('token');
+      const nextSearch = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`);
+      return urlToken;
+    }
+    return localStorage.getItem(TOKEN_KEY) || '';
   }, []);
   const [token, setToken] = useState(initialToken);
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
@@ -48,9 +55,11 @@ export default function Analytics() {
     setIsLoading(true);
     setError(null);
     try {
-      if (token.trim()) localStorage.setItem(TOKEN_KEY, token.trim());
-      const query = token.trim() ? `?token=${encodeURIComponent(token.trim())}` : '';
-      const response = await apiFetch(`/api/analytics/summary${query}`);
+      const cleanToken = token.trim();
+      if (cleanToken) localStorage.setItem(TOKEN_KEY, cleanToken);
+      const response = await apiFetch('/api/analytics/summary', {
+        headers: cleanToken ? { 'x-analytics-token': cleanToken } : undefined,
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error?.message || '读取统计失败');
       setSummary(data);

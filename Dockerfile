@@ -17,6 +17,12 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY server.ts ./server.ts
+COPY api ./api
+COPY src/lib ./src/lib
+COPY scripts/start-server.mjs ./scripts/start-server.mjs
+
+RUN mkdir -p /app/.data && chown -R node:node /app
+USER node
 
 EXPOSE 8080
-CMD ["npx", "tsx", "server.ts"]
+CMD ["npm", "start"]

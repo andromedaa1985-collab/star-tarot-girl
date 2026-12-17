@@ -172,10 +172,24 @@ export function watchAccountSessionChanges(onChange: (resumeAfterRehydration: ()
     onBlockedChange?.(true);
     onChange(coordinator.pauseForReload());
   };
+  let recoveryTimer: ReturnType<typeof setInterval> | null = null;
+  const stopRecoveryTimer = () => {
+    if (recoveryTimer !== null) {
+      clearInterval(recoveryTimer);
+      recoveryTimer = null;
+    }
+  };
+  const ensureRecoveryTimer = () => {
+    if (disposed || notified || recoveryTimer !== null) return;
+    if (!needsInitialHydration && !coordinator.read()) return;
+    recoveryTimer = setInterval(() => { void settle(); }, 2500);
+    recoveryTimer.unref?.();
+  };
   const observe = (eventMarker?: AccountTransitionMarker | null) => {
     if (notified) return;
     const marker = coordinator.read();
     onBlockedChange?.(coordinator.isPaused());
+    if (marker || needsInitialHydration) ensureRecoveryTimer();
     if (coordinator.ownsTransition()) return;
     if (marker?.phase === 'preparing') return;
     if (!isCurrentAccountSession(mountedSession) || coordinator.isStaleWorkspace() || ((marker?.phase === 'committed' || eventMarker?.phase === 'committed') && !coordinator.ownsTransition())) reload();
@@ -195,9 +209,12 @@ export function watchAccountSessionChanges(onChange: (resumeAfterRehydration: ()
     if (notified || disposed || settling) return;
     const marker = coordinator.read();
     onBlockedChange?.(coordinator.isPaused());
+    if (!marker && !needsInitialHydration) {
+      stopRecoveryTimer();
+      return;
+    }
     if (coordinator.ownsTransition() || (marker?.phase === 'preparing' && marker.expiresAt > Date.now())) return;
     if (!needsInitialHydration && (marker?.phase === 'committed' || coordinator.isStaleWorkspace())) return reload();
-    if (!marker && !needsInitialHydration) return;
     settling = true;
     try {
       const result = await tryWithAccountWorkspaceLock('exclusive', () => needsInitialHydration ? coordinator.initializeFreshPage() : coordinator.recoverExpired().then((changed) => changed ? 'reload' : 'waiting'));
@@ -209,6 +226,7 @@ export function watchAccountSessionChanges(onChange: (resumeAfterRehydration: ()
         mountedSession = getStoredAccountSession();
         needsInitialHydration = false;
         onBlockedChange?.(coordinator.isPaused());
+        if (!coordinator.read()) stopRecoveryTimer();
       }
     } catch (error: any) {
       onBlockedChange?.(true);
@@ -216,11 +234,10 @@ export function watchAccountSessionChanges(onChange: (resumeAfterRehydration: ()
     } finally { settling = false; }
   };
   void settle();
-  const recoveryTimer = setInterval(() => { void settle(); }, 2500);
-  recoveryTimer.unref?.();
+  ensureRecoveryTimer();
   return () => {
     disposed = true;
-    clearInterval(recoveryTimer);
+    stopRecoveryTimer();
     window.removeEventListener('storage', handleStorage);
     window.removeEventListener(TRANSITION_CHANGE_EVENT, handleLocalChange);
   };

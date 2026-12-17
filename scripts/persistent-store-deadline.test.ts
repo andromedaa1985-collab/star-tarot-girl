@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, before, test } from "node:test";
 import { CHAT_REQUEST_TOTAL_TIMEOUT_MS, PERSISTENT_STORE_TIMEOUT_MS, RequestDeadlineError, runStorageOperation, runWithRequestDeadline } from "../api/_requestDeadline.js";
-import { readStoreJson, writeStoreJson } from "../api/jsonStore.js";
+import { readStoreJson, writeStoreJson } from "../api/_jsonStore.js";
 import { AI_CLIENT_TIMEOUT_MS, AI_UPSTREAM_TIMEOUT_MS } from "../src/lib/aiRequestBudget.js";
 
 const realFetch = globalThis.fetch;

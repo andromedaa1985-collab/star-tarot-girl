@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import '../collection.css';
 import CollectionCard from '../components/CollectionCard';
 import { CARD_RARITIES, COLLECTION_CARDS, COLLECTION_DROP_RATE, getOwnedCollectionCards, RARITY_DETAILS, type CardRarity } from '../lib/collectionCards';
 import { TAROT_CARDS } from '../lib/tarotDeck';
