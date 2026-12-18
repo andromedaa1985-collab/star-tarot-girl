@@ -90,7 +90,7 @@ export function FeatureGate({
       : '先解锁一块长期底稿，之后每一次追问都不用重新铺垫。';
 
   return (
-    <section className="rail-page bg-apple-bg" aria-labelledby="feature-gate-title">
+    <section className="rail-page bg-transparent pb-[calc(108px+var(--app-safe-bottom))]" aria-labelledby="feature-gate-title">
       <div className="mx-auto flex min-h-full w-full max-w-xl flex-col justify-center">
         <div className="rail-panel sm:p-8">
         <div className="mb-6 flex size-14 items-center justify-center rounded-xl border border-apple-border bg-apple-bg text-apple-accent">

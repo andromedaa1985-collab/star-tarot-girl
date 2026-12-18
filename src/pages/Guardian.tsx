@@ -77,6 +77,14 @@ export default function Guardian() {
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const letterDialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(letterDialogRef, showLetter, () => setShowLetter(false));
+
+  // Auto-resize single-line floating capsule textarea smoothly up to 4 lines
+  useEffect(() => {
+    const el = composerRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  }, [input]);
   useEffect(() => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; letterAbortRef.current?.abort(); };
@@ -369,9 +377,9 @@ export default function Guardian() {
 
   return (
     <div className="relative h-full w-full overflow-hidden text-apple-text">
-      <div className="rail-page pb-[calc(180px+var(--rail-nav-height)+var(--app-safe-bottom))]">
-        <PageHeader eyebrow="陪伴与回访" title="少女守护" description="从你的近况里找一点线索，也留一个可以安心说话的地方。" />
-        <div className="rail-page-content pb-8">
+      <div className="rail-page pb-[calc(104px+var(--rail-nav-height)+var(--app-safe-bottom))]">
+        <PageHeader eyebrow="SCENE 03 · 陪伴与回访" title="少女守护" description="从你的近况里找一点线索，也留一个可以安心说话的地方。" />
+        <div className="rail-page-content pb-6">
         {/* Daily Letter Trigger */}
         <div className="grid gap-4 md:grid-cols-2">
           {!hasLetterToday ? (
@@ -440,17 +448,26 @@ export default function Guardian() {
           </div>
         </div>
         {letterState.usedFallback && <button onClick={() => setShowLetter(true)} className="rail-button-secondary mt-3">查看已保存的兜底回访</button>}
-        <section className="mt-4 rounded-[20px] border border-apple-border bg-apple-surface p-4" aria-labelledby="guardian-starters-title">
-          <h2 id="guardian-starters-title" className="text-[15px] font-semibold">不知道从哪句开始？</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-apple-text-muted">选一句放进输入框。有内容时会追加在末尾，你可以补充后再发送。</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {GUARDIAN_STARTERS.map(starter => <button key={starter.label} className="rail-button-secondary px-3 text-[13px]" onClick={() => { setInput(current => appendGuardianStarter(current, starter.text)); composerRef.current?.focus(); }}>{starter.label}</button>)}
-          </div>
-        </section>
+        <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="快捷开场句">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-apple-text-muted">快捷开场 ·</span>
+          {GUARDIAN_STARTERS.map(starter => (
+            <button
+              key={starter.label}
+              type="button"
+              className="inline-flex min-h-9 items-center rounded-full border border-apple-border bg-[var(--rail-glass-bg)] px-3.5 py-1.5 text-xs font-semibold text-apple-text backdrop-blur-xl transition-colors hover:border-[var(--lusion-cobalt)] hover:text-[var(--lusion-cobalt)]"
+              onClick={() => {
+                setInput(current => appendGuardianStarter(current, starter.text));
+                composerRef.current?.focus();
+              }}
+            >
+              {starter.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Chat Area */}
-      <div className="rail-page-content space-y-6 pb-6" role="log" aria-label="与守护的对话" aria-live="polite">
+      <div className="rail-page-content space-y-5 pb-6" role="log" aria-label="与守护的对话" aria-live="polite">
           {guardianMessages.map((msg) => (
             <motion.div
               key={msg.id}
@@ -462,10 +479,10 @@ export default function Guardian() {
               )}
             >
               <div className={clsx(
-                "max-w-[88%] rounded-[20px] px-5 py-4 text-base leading-7 whitespace-pre-wrap break-words sm:max-w-[76%]",
+                "max-w-[88%] rounded-[22px] px-5 py-3.5 text-[15px] leading-7 whitespace-pre-wrap break-words shadow-[var(--lusion-surface-shadow)] sm:max-w-[74%]",
                 msg.role === 'user'
-                  ? "bg-apple-text text-apple-bg rounded-tr-sm"
-                  : "bg-apple-surface border border-apple-border rounded-tl-sm text-apple-text"
+                  ? "bg-[var(--lusion-cobalt)] text-white rounded-br-md"
+                  : "bg-[var(--rail-reading-bg)] border border-apple-border backdrop-blur-xl rounded-bl-md text-apple-text"
               )}>
                 {msg.text}
               </div>
@@ -477,10 +494,10 @@ export default function Guardian() {
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               className="flex justify-start" role="status" aria-label="守护正在回复"
             >
-              <div className="bg-apple-surface border border-apple-border rounded-[20px] rounded-tl-sm px-5 py-4 flex gap-1.5">
-                <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-apple-accent/50 rounded-full" />
-                <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} className="w-2 h-2 bg-apple-accent/50 rounded-full" />
-                <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className="w-2 h-2 bg-apple-accent/50 rounded-full" />
+              <div className="bg-[var(--rail-reading-bg)] border border-apple-border backdrop-blur-xl rounded-[22px] rounded-bl-md px-5 py-4 flex gap-1.5">
+                <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-[var(--lusion-cobalt)]/60 rounded-full" />
+                <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} className="w-2 h-2 bg-[var(--lusion-cobalt)]/60 rounded-full" />
+                <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className="w-2 h-2 bg-[var(--lusion-cobalt)]/60 rounded-full" />
               </div>
             </motion.div>
           )}
@@ -488,13 +505,16 @@ export default function Guardian() {
       </div>
       </div>
 
-      {/* Input Area */}
-      <div className="absolute inset-x-0 z-20 border-t border-apple-border bg-apple-bg px-5 py-4 sm:px-10" style={{ bottom: 'calc(var(--rail-nav-height) + var(--app-safe-bottom))' }}>
-        <div className="mx-auto max-w-[960px] relative">
+      {/* Floating Lusion Frosted-Glass Capsule Composer (compact, airy, never blocks content) */}
+      <div
+        className="pointer-events-none absolute inset-x-0 z-30 px-4 sm:px-8"
+        style={{ bottom: 'calc(var(--rail-nav-height) + var(--app-safe-bottom) + 8px)' }}
+      >
+        <div className="pointer-events-auto mx-auto flex w-full max-w-[680px] items-end gap-2 rounded-[28px] border border-apple-border bg-[var(--rail-glass-bg)] p-1.5 pl-4 shadow-[var(--app-dock-shadow)] backdrop-blur-2xl transition-colors focus-within:border-[var(--lusion-cobalt)]">
           <textarea
             ref={composerRef}
             aria-label="向守护倾诉"
-            rows={2}
+            rows={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -503,19 +523,19 @@ export default function Guardian() {
               e.preventDefault();
               void handleSend();
             }}
-            placeholder="向守护灵倾诉..."
-            className="rail-field min-h-20 resize-y pr-16"
+            placeholder="向守护灵倾诉…"
+            className="!min-h-[38px] max-h-28 flex-1 resize-none bg-transparent py-2 text-[15px] leading-[1.45] text-apple-text placeholder:text-apple-text-muted focus:outline-none"
           />
           <button
+            type="button"
             onClick={handleSend}
             disabled={!input.trim() || isTyping}
             aria-label="发送给守护"
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-xl bg-apple-text text-apple-bg disabled:opacity-50 hover:opacity-85"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--lusion-cobalt)] text-white shadow-[0_10px_24px_-8px_rgba(26,47,251,0.65)] transition-transform active:scale-95 disabled:opacity-35"
           >
-            <Send size={18} className="ml-0.5" />
+            <Send size={16} className="ml-0.5" aria-hidden="true" />
           </button>
         </div>
-        <p className="mx-auto mt-1 max-w-[960px] text-[12px] text-apple-text-muted">Enter 发送 · Shift + Enter 换行</p>
       </div>
 
       {/* Daily Letter Modal */}
