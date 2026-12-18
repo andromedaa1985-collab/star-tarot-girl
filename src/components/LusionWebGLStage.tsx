@@ -227,6 +227,64 @@ function dispatchCursorLabel(label: string) {
   window.dispatchEvent(new CustomEvent('lusion-cursor-label', { detail: label }));
 }
 
+function createRoundedRectShape(w: number, h: number, r: number) {
+  const shape = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw * 0.48, hh * 0.48);
+  shape.moveTo(-hw + cr, -hh);
+  shape.lineTo(hw - cr, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  shape.lineTo(hw, hh - cr);
+  shape.quadraticCurveTo(hw, hh, hw - cr, hh);
+  shape.lineTo(-hw + cr, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  shape.lineTo(-hw, -hh + cr);
+  shape.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return shape;
+}
+
+function createRoundedRectHoleCW(w: number, h: number, r: number) {
+  const path = new THREE.Path();
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw * 0.48, hh * 0.48);
+  path.moveTo(-hw + cr, -hh);
+  path.quadraticCurveTo(-hw, -hh, -hw, -hh + cr);
+  path.lineTo(-hw, hh - cr);
+  path.quadraticCurveTo(-hw, hh, -hw + cr, hh);
+  path.lineTo(hw - cr, hh);
+  path.quadraticCurveTo(hw, hh, hw, hh - cr);
+  path.lineTo(hw, -hh + cr);
+  path.quadraticCurveTo(hw, -hh, hw - cr, -hh);
+  path.lineTo(-hw + cr, -hh);
+  return path;
+}
+
+function createRoundedArtPlateGeo(w: number, h: number, r: number, curveSegments = 22) {
+  const geo = new THREE.ShapeGeometry(createRoundedRectShape(w, h, r), curveSegments);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i += 1) {
+    const u = (pos.getX(i) + w / 2) / w;
+    const v = (pos.getY(i) + h / 2) / h;
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+function resolveHitSlot(obj: THREE.Object3D | null): number | null {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (typeof cur.userData?.slotIdx === 'number') {
+      return cur.userData.slotIdx as number;
+    }
+    cur = cur.parent;
+  }
+  return null;
+}
+
 function computeFormationHome(
   preset: LusionScenePreset,
   i: number,
@@ -336,11 +394,11 @@ function computeFormationHome(
     }
     case 'oracle':
     default: {
-      const rx = 4.4 + (i % 4) * 1.1;
-      const ry = 2.6 + ((i + 1) % 3) * 1.05;
+      const rx = 4.9 + (i % 4) * 1.1;
+      const ry = 3.2 + ((i + 1) % 3) * 1.05;
       const hx = Math.cos(angle) * rx + 0.8;
       const hy = Math.sin(angle) * ry;
-      const hz = (hx < -0.6 ? -3.4 : -2.2) + (i % 4) * 0.65;
+      const hz = (hx < -0.6 ? -3.8 : -2.8) - (i % 3) * 0.45;
       out.set(hx, hy, hz);
       return out;
     }
@@ -438,7 +496,7 @@ export default function LusionWebGLStage({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.0;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
@@ -454,20 +512,20 @@ export default function LusionWebGLStage({
     const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
 
-    // Studio Lighting Rig
-    const ambient = new THREE.AmbientLight('#dce2ff', 0.55);
+    // Balanced Studio Lighting Rig (angled key prevents direct glare washout on tarot art)
+    const ambient = new THREE.AmbientLight('#dce2ff', 0.46);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight('#ffffff', 2.2);
-    keyLight.position.set(5, 7, 9);
+    const keyLight = new THREE.DirectionalLight('#ffffff', 1.45);
+    keyLight.position.set(-5.8, 6.8, 6.2);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#2340ff', 2.6);
-    rimLight.position.set(-7, -3, 4);
+    const rimLight = new THREE.DirectionalLight('#2340ff', 2.4);
+    rimLight.position.set(7, -3.5, 4);
     scene.add(rimLight);
 
-    const ptrLight = new THREE.PointLight('#4c67ff', 14, 18, 1.5);
-    ptrLight.position.set(2, 1, 6);
+    const ptrLight = new THREE.PointLight('#4c67ff', 8, 16, 1.7);
+    ptrLight.position.set(2.4, 1.2, 4.8);
     scene.add(ptrLight);
 
     // 1. Custom GLSL Multi-World Fluid Silk-Plasma Backplane
@@ -519,6 +577,8 @@ export default function LusionWebGLStage({
     const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
     ring2.rotation.set(-0.88, 0.52, -0.35);
     orbitalGroup.add(ring1, ring2);
+    orbitalGroup.position.z =
+      propsRef.current.preset === 'oracle' || propsRef.current.preset === 'landing' ? -4.8 : -0.6;
     scene.add(orbitalGroup);
 
     // 3. 22 Glossy 3D Sculptural Physics Bodies (dynamically tinted per chapter world)
@@ -603,16 +663,81 @@ export default function LusionWebGLStage({
     }
     scene.add(sculptGroup);
 
-    // 4. Real 3D Extruded Physical Tarot Monolith Gallery Arc (smoothly fades/scales across presets!)
+    // 4. Rounded-Corner Luxury 3D Tarot Monoliths with Chamfered Metallic Inlay Bezel & Anti-Glare Art
     const cardGroup = new THREE.Group();
-    const cardMeshes: THREE.Mesh[] = [];
-    const cardEdgeMat = new THREE.MeshPhysicalMaterial({
-      color: '#2d3f9e',
-      metalness: 0.92,
-      roughness: 0.16,
-      clearcoat: 0.8,
-      envMapIntensity: 1.4,
+    const cardRoots: THREE.Group[] = [];
+
+    const CARD_W = 2.52;
+    const CARD_H = 3.78;
+    const CARD_R = 0.24;
+    const ART_W = 2.24;
+    const ART_H = 3.5;
+    const ART_R = 0.145;
+
+    // Solid chamfered rounded-rectangle metallic body
+    const cardChassisGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(CARD_W, CARD_H, CARD_R), {
+      depth: 0.056,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.022,
+      bevelSegments: 4,
+      curveSegments: 22,
     });
+    cardChassisGeo.translate(0, 0, -0.028);
+
+    // Raised dual-side metallic bezel frame with rounded cutout window
+    const bezelShape = createRoundedRectShape(CARD_W - 0.012, CARD_H - 0.012, CARD_R - 0.006);
+    bezelShape.holes.push(createRoundedRectHoleCW(ART_W - 0.018, ART_H - 0.018, ART_R - 0.008));
+    const cardBezelGeo = new THREE.ExtrudeGeometry(bezelShape, {
+      depth: 0.014,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.01,
+      bevelSegments: 3,
+      curveSegments: 22,
+    });
+
+    // Luminous recessed inner hairline accent trim around the artwork window
+    const trimShape = createRoundedRectShape(ART_W + 0.036, ART_H + 0.036, ART_R + 0.014);
+    trimShape.holes.push(createRoundedRectHoleCW(ART_W - 0.016, ART_H - 0.016, ART_R - 0.008));
+    const cardTrimGeo = new THREE.ExtrudeGeometry(trimShape, {
+      depth: 0.008,
+      bevelEnabled: false,
+      curveSegments: 22,
+    });
+
+    // Rounded-corner UV-normalized artwork plates tucked snugly inside the raised bezel
+    const artPlateGeo = createRoundedArtPlateGeo(ART_W + 0.024, ART_H + 0.024, ART_R + 0.006, 22);
+
+    const cardChassisMat = new THREE.MeshPhysicalMaterial({
+      color: initDark ? '#32417d' : '#1b2242',
+      metalness: 0.9,
+      roughness: 0.22,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.14,
+      envMapIntensity: 1.45,
+      transparent: true,
+      opacity: 1,
+    });
+    const cardBezelMat = new THREE.MeshPhysicalMaterial({
+      color: initDark ? '#8e9ed4' : '#242e57',
+      metalness: 0.86,
+      roughness: 0.2,
+      clearcoat: 0.78,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.5,
+      transparent: true,
+      opacity: 1,
+    });
+    const cardTrimMat = new THREE.MeshStandardMaterial({
+      color: initDark ? '#7d92ff' : '#435bff',
+      metalness: 0.75,
+      roughness: 0.2,
+      envMapIntensity: 1.35,
+      transparent: true,
+      opacity: 1,
+    });
+
     const loader = new THREE.TextureLoader();
     const loadedTextures: THREE.Texture[] = [];
 
@@ -626,45 +751,64 @@ export default function LusionWebGLStage({
     };
 
     const backTex = loadCardTex(resolveTarotArtwork(TAROT_CARD_BACK, 640));
-    const cardBackMat = new THREE.MeshPhysicalMaterial({
+    const cardBackMat = new THREE.MeshStandardMaterial({
       map: backTex,
-      roughness: 0.28,
-      metalness: 0.18,
-      clearcoat: 0.75,
-      clearcoatRoughness: 0.14,
+      color: '#eceef6',
+      roughness: 0.82,
+      metalness: 0.04,
+      envMapIntensity: 0.14,
+      emissiveMap: backTex,
+      emissive: '#ffffff',
+      emissiveIntensity: initDark ? 0.14 : 0.04,
       transparent: true,
       opacity: 1,
     });
 
-    const cardGeo = new THREE.BoxGeometry(2.52, 3.78, 0.085);
-    const cardFrontMats: THREE.MeshPhysicalMaterial[] = [];
+    const cardFrontMats: THREE.MeshStandardMaterial[] = [];
 
     LUSION_SHOWCASE_INDICES.forEach((cardIndex, slotIdx) => {
       const cardData = TAROT_CARDS[cardIndex] ?? TAROT_CARDS[17];
       const frontTex = loadCardTex(resolveTarotArtwork(cardData.image, 640));
-      const frontMat = new THREE.MeshPhysicalMaterial({
+      // Museum matte archival fine-art surface: zero mirror glare hotspot on load!
+      const frontMat = new THREE.MeshStandardMaterial({
         map: frontTex,
-        roughness: 0.22,
-        metalness: 0.08,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.1,
-        envMapIntensity: 1.15,
+        color: '#e8ebf3',
+        roughness: 0.94,
+        metalness: 0.0,
+        envMapIntensity: 0.08,
+        emissiveMap: frontTex,
+        emissive: '#ffffff',
+        emissiveIntensity: initDark ? 0.16 : 0.05,
         transparent: true,
         opacity: 1,
       });
       cardFrontMats.push(frontMat);
 
-      const mesh = new THREE.Mesh(cardGeo, [
-        cardEdgeMat,
-        cardEdgeMat,
-        cardEdgeMat,
-        cardEdgeMat,
-        frontMat,
-        cardBackMat,
-      ]);
-      mesh.userData = { slotIdx, cardIndex };
-      cardGroup.add(mesh);
-      cardMeshes.push(mesh);
+      const cardRoot = new THREE.Group();
+      cardRoot.userData = { slotIdx, cardIndex };
+
+      const chassis = new THREE.Mesh(cardChassisGeo, cardChassisMat);
+      const frontBezel = new THREE.Mesh(cardBezelGeo, cardBezelMat);
+      frontBezel.position.z = 0.042;
+      const backBezel = new THREE.Mesh(cardBezelGeo, cardBezelMat);
+      backBezel.rotation.y = Math.PI;
+      backBezel.position.z = -0.042;
+
+      const frontTrim = new THREE.Mesh(cardTrimGeo, cardTrimMat);
+      frontTrim.position.z = 0.052;
+      const backTrim = new THREE.Mesh(cardTrimGeo, cardTrimMat);
+      backTrim.rotation.y = Math.PI;
+      backTrim.position.z = -0.052;
+
+      const frontArt = new THREE.Mesh(artPlateGeo, frontMat);
+      frontArt.position.z = 0.054;
+      const backArt = new THREE.Mesh(artPlateGeo, cardBackMat);
+      backArt.rotation.y = Math.PI;
+      backArt.position.z = -0.054;
+
+      cardRoot.add(chassis, frontBezel, backBezel, frontTrim, backTrim, frontArt, backArt);
+      cardGroup.add(cardRoot);
+      cardRoots.push(cardRoot);
     });
     scene.add(cardGroup);
 
@@ -703,7 +847,11 @@ export default function LusionWebGLStage({
 
     const isInteractiveDomTarget = (target: EventTarget | null) => {
       const el = target as HTMLElement | null;
-      return Boolean(el?.closest?.('button, a, input, textarea, select, summary, [role="dialog"], [data-pet-interactive]'));
+      return Boolean(
+        el?.closest?.(
+          'button, a, input, textarea, select, summary, [role="dialog"], [data-pet-interactive], .lusion-spatial-hud-left, .lusion-spatial-dock, .lusion-topbar, .rail-mobile-nav, .rail-panel, .rail-explore-card, .rail-profile-card, .rail-diary-intro',
+        ),
+      );
     };
 
     const isCardStageInteractive = () => {
@@ -713,16 +861,20 @@ export default function LusionWebGLStage({
       return false;
     };
 
-    const onPointerMove = (event: PointerEvent) => {
+    const updatePointerFromEvent = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height) return false;
       const nx = (event.clientX - rect.left) / rect.width;
       const ny = (event.clientY - rect.top) / rect.height;
       pointerUv.set(Math.max(0, Math.min(1, nx)), Math.max(0, Math.min(1, ny)));
       pointerNdc.set(nx * 2 - 1, -(ny * 2 - 1));
-
       raycaster.setFromCamera(pointerNdc, camera);
       raycaster.ray.intersectPlane(dragPlane, pointerWorld);
+      return true;
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!updatePointerFromEvent(event)) return;
 
       if (isDragging && isCardStageInteractive()) {
         const dx = event.clientX - dragStartX;
@@ -731,9 +883,9 @@ export default function LusionWebGLStage({
       }
 
       if (isCardStageInteractive() && !isInteractiveDomTarget(event.target)) {
-        const hits = raycaster.intersectObjects(cardMeshes, false);
-        if (hits.length > 0) {
-          const hitSlot = hits[0].object.userData.slotIdx as number;
+        const hits = raycaster.intersectObjects(cardRoots, true);
+        const hitSlot = hits.length > 0 ? resolveHitSlot(hits[0].object) : null;
+        if (hitSlot !== null) {
           hoveredSlot = hitSlot;
           dispatchCursorLabel(hitSlot === propsRef.current.activeSlot ? 'FLIP 3D' : 'SELECT');
         } else {
@@ -749,6 +901,7 @@ export default function LusionWebGLStage({
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       if (isInteractiveDomTarget(event.target)) return;
+      updatePointerFromEvent(event);
       if (!isCardStageInteractive()) {
         triggerShock(pointerUv.x, pointerUv.y, false);
         return;
@@ -762,6 +915,7 @@ export default function LusionWebGLStage({
     const onPointerUp = (event: PointerEvent) => {
       if (!isDragging) return;
       isDragging = false;
+      updatePointerFromEvent(event);
       const total = LUSION_SHOWCASE_INDICES.length;
       if (dragMoved && Math.abs(dragOffset) > 0.22) {
         const step = dragOffset > 0 ? 1 : -1;
@@ -769,9 +923,9 @@ export default function LusionWebGLStage({
         propsRef.current.onSlotChange?.(next);
       } else if (!dragMoved && !isInteractiveDomTarget(event.target)) {
         raycaster.setFromCamera(pointerNdc, camera);
-        const hits = raycaster.intersectObjects(cardMeshes, false);
-        if (hits.length > 0) {
-          const hitSlot = hits[0].object.userData.slotIdx as number;
+        const hits = raycaster.intersectObjects(cardRoots, true);
+        const hitSlot = hits.length > 0 ? resolveHitSlot(hits[0].object) : null;
+        if (hitSlot !== null) {
           if (hitSlot === propsRef.current.activeSlot) {
             flipTargetRef.current = flipTargetRef.current === 0 ? Math.PI : 0;
             triggerShock(pointerUv.x, pointerUv.y, false);
@@ -811,6 +965,9 @@ export default function LusionWebGLStage({
     const targetAccentVec = new THREE.Vector3();
     const targetAccentColor = new THREE.Color();
     const targetRingColor = new THREE.Color();
+    const targetChassisColor = new THREE.Color();
+    const targetBezelColor = new THREE.Color();
+    const targetTrimColor = new THREE.Color();
     const targetCam = new THREE.Vector3();
 
     const animate = (now: number) => {
@@ -843,15 +1000,16 @@ export default function LusionWebGLStage({
       pickTriple(isDark ? baseSpec.darkMid : baseSpec.lightMid, isDark ? altSpec.darkMid : altSpec.lightMid, targetMidVec);
       pickTriple(isDark ? baseSpec.darkAccent : baseSpec.lightAccent, isDark ? altSpec.darkAccent : altSpec.lightAccent, targetAccentVec);
 
-      // Smooth Lusion cross-fade lerp (~0.8–1.1s silky organic color transition!)
-      const colorLerp = 0.065;
+      // Framerate-independent silky Lusion cross-fade (~0.55s across 30/60/120Hz!)
+      const colorLerp = 1 - Math.exp(-5.0 * dt);
+      const lightLerp = 1 - Math.exp(-6.2 * dt);
       fluidUniforms.uColorBase.value.lerp(targetBaseVec, colorLerp);
       fluidUniforms.uColorMid.value.lerp(targetMidVec, colorLerp);
       fluidUniforms.uColorAccent.value.lerp(targetAccentVec, colorLerp);
-      fluidUniforms.uAccentStrength.value += (baseSpec.accentIntensity - fluidUniforms.uAccentStrength.value) * 0.06;
-      fluidUniforms.uWaveScale.value += (baseSpec.speedMult - fluidUniforms.uWaveScale.value) * 0.05;
+      fluidUniforms.uAccentStrength.value += (baseSpec.accentIntensity - fluidUniforms.uAccentStrength.value) * colorLerp;
+      fluidUniforms.uWaveScale.value += (baseSpec.speedMult - fluidUniforms.uWaveScale.value) * colorLerp;
       fluidUniforms.uTime.value = t;
-      fluidUniforms.uPointer.value.lerp(new THREE.Vector2(pointerUv.x, 1 - pointerUv.y), 0.08);
+      fluidUniforms.uPointer.value.lerp(new THREE.Vector2(pointerUv.x, 1 - pointerUv.y), lightLerp);
 
       shockStrength = Math.max(0, shockStrength - dt * 1.45);
       fluidUniforms.uShock.value = shockStrength;
@@ -862,16 +1020,24 @@ export default function LusionWebGLStage({
       // Cross-fade 3D glossy sculpture tint, orbital rings, and dynamic rim lights per chapter
       targetAccentColor.set(baseSpec.accentHex).lerp(new THREE.Color(altSpec.accentHex), midScrollBlend);
       targetRingColor.set(baseSpec.ringHex).lerp(new THREE.Color(altSpec.ringHex), midScrollBlend);
-      accentSculptMat.color.lerp(targetAccentColor, 0.055);
-      ringMat1.color.lerp(targetRingColor, 0.055);
-      rimLight.color.lerp(targetAccentColor, 0.055);
-      ptrLight.color.lerp(targetRingColor, 0.065);
+      accentSculptMat.color.lerp(targetAccentColor, colorLerp);
+      ringMat1.color.lerp(targetRingColor, colorLerp);
+      rimLight.color.lerp(targetAccentColor, colorLerp);
+      ptrLight.color.lerp(targetRingColor, lightLerp);
 
-      ambient.intensity += ((isDark ? 0.52 : 0.92) - ambient.intensity) * 0.08;
-      keyLight.intensity += ((isDark ? 2.15 : 2.55) - keyLight.intensity) * 0.08;
-      rimLight.intensity += ((isDark ? 3.2 : 1.7) * baseSpec.accentIntensity - rimLight.intensity) * 0.08;
-      ptrLight.position.lerp(new THREE.Vector3(pointerWorld.x, pointerWorld.y, 5.2), 0.1);
-      ptrLight.intensity = (isDark ? 17 : 9) * baseSpec.accentIntensity + shockStrength * 12;
+      // Adapt rounded metallic card bezel & anti-glare backlight cleanly between Light & Dark Studio
+      targetChassisColor.set(isDark ? '#32417d' : '#1b2242');
+      targetBezelColor.set(isDark ? '#98a8dd' : '#242e57');
+      targetTrimColor.set(isDark ? '#7d92ff' : '#435bff');
+      cardChassisMat.color.lerp(targetChassisColor, lightLerp);
+      cardBezelMat.color.lerp(targetBezelColor, lightLerp);
+      cardTrimMat.color.lerp(targetTrimColor, lightLerp);
+
+      ambient.intensity += ((isDark ? 0.42 : 0.48) - ambient.intensity) * lightLerp;
+      keyLight.intensity += ((isDark ? 1.62 : 1.38) - keyLight.intensity) * lightLerp;
+      rimLight.intensity += ((isDark ? 2.9 : 1.5) * baseSpec.accentIntensity - rimLight.intensity) * lightLerp;
+      ptrLight.position.lerp(new THREE.Vector3(pointerWorld.x, pointerWorld.y, 4.6), lightLerp);
+      ptrLight.intensity = (isDark ? 12 : 5.2) * baseSpec.accentIntensity + shockStrength * 10;
 
       // Smooth 3D camera choreography across scenes & Landing scroll
       const scrollCamZ = curPreset === 'landing' ? Math.sin(curScroll * Math.PI) * 1.6 : 0;
@@ -881,20 +1047,22 @@ export default function LusionWebGLStage({
         baseSpec.camPos[1] + scrollCamY + pointerNdc.y * 0.3,
         baseSpec.camPos[2] + scrollCamZ,
       );
-      camera.position.lerp(targetCam, 0.055);
+      camera.position.lerp(targetCam, colorLerp);
       camera.lookAt(0, scrollCamY * 0.35, 0);
 
-      // Rotate sculptural orbital rings & smoothly shift to active scene center
+      // Rotate sculptural orbital rings & tuck well behind cards so wires never cross tarot art
       const showCardsTarget =
         curPreset === 'oracle'
           ? 1
           : curPreset === 'landing'
             ? Math.max(0, 1 - curScroll * 2.55)
             : 0;
-      cardPresence += (showCardsTarget - cardPresence) * 0.095;
+      cardPresence += (showCardsTarget - cardPresence) * lightLerp;
 
       const arcCenterX = showCardsTarget > 0.25 && isWide ? offsetX : 0;
-      orbitalGroup.position.x += (arcCenterX - orbitalGroup.position.x) * 0.055;
+      const orbitalTargetZ = showCardsTarget > 0.25 ? -4.8 : -0.6;
+      orbitalGroup.position.x += (arcCenterX - orbitalGroup.position.x) * colorLerp;
+      orbitalGroup.position.z += (orbitalTargetZ - orbitalGroup.position.z) * colorLerp;
       orbitalGroup.rotation.y += dt * 0.09 * baseSpec.speedMult;
       ring1.rotation.z = 0.15 + t * 0.08 * baseSpec.speedMult;
       ring1.rotation.x = 1.12 + pointerNdc.y * 0.18 + midScrollBlend * 0.4;
@@ -954,11 +1122,11 @@ export default function LusionWebGLStage({
         b.mesh.rotation.z += b.rotVel.z * dt;
       }
 
-      // Smooth fade/scale/glide for the 7 Real 3D Physical Tarot Monoliths
+      // Smooth fade/scale/glide for the 7 Rounded Metallic-Bezel 3D Tarot Monoliths
       const cardsVisible = cardPresence > 0.015;
       cardGroup.visible = cardsVisible;
       if (cardsVisible) {
-        const total = cardMeshes.length;
+        const total = cardRoots.length;
         let diff = propsRef.current.activeSlot - currentArcSlot;
         while (diff > total / 2) diff -= total;
         while (diff < -total / 2) diff += total;
@@ -974,11 +1142,24 @@ export default function LusionWebGLStage({
         cardGroup.position.y += (arcOffsetY - cardGroup.position.y) * 0.12;
         cardGroup.position.z += (exitBackZ - cardGroup.position.z) * 0.12;
 
-        // Smooth material fade-in / fade-out
+        // Smooth material fade-in / fade-out + theme-adaptive art luminance
+        const solidDepth = cardPresence > 0.88;
+        const targetArtEmissive = isDark ? 0.16 : 0.05;
+        cardChassisMat.opacity = cardPresence;
+        cardChassisMat.depthWrite = solidDepth;
+        cardBezelMat.opacity = cardPresence;
+        cardBezelMat.depthWrite = solidDepth;
+        cardTrimMat.opacity = cardPresence;
+        cardTrimMat.depthWrite = solidDepth;
         cardBackMat.opacity = cardPresence;
+        cardBackMat.depthWrite = solidDepth;
+        cardBackMat.emissiveIntensity += ((isDark ? 0.14 : 0.04) - cardBackMat.emissiveIntensity) * 0.08;
+
         for (let i = 0; i < total; i += 1) {
           cardFrontMats[i].opacity = cardPresence;
-          const mesh = cardMeshes[i];
+          cardFrontMats[i].depthWrite = solidDepth;
+          cardFrontMats[i].emissiveIntensity += (targetArtEmissive - cardFrontMats[i].emissiveIntensity) * 0.08;
+          const cardObj = cardRoots[i];
           let rel = i - currentArcSlot;
           while (rel > total / 2) rel -= total;
           while (rel < -total / 2) rel += total;
@@ -987,13 +1168,13 @@ export default function LusionWebGLStage({
           const isCenter = absRel < 0.45;
           const isHovered = hoveredSlot === i && cardPresence > 0.6;
 
-          const tx = rel * (isWide ? 1.78 : 1.38);
+          const tx = rel * (isWide ? 1.84 : 1.42);
           const ty = -absRel * absRel * 0.16 + Math.sin(t * 1.45 + i) * 0.07 + (isHovered ? 0.14 : 0);
           const tz = 1.45 - absRel * 1.55 + (isHovered ? 0.38 : 0) + (isCenter ? Math.sin(currentFlip) * 0.55 : 0);
 
-          mesh.position.x += (tx - mesh.position.x) * 0.16;
-          mesh.position.y += (ty - mesh.position.y) * 0.16;
-          mesh.position.z += (tz - mesh.position.z) * 0.16;
+          cardObj.position.x += (tx - cardObj.position.x) * 0.16;
+          cardObj.position.y += (ty - cardObj.position.y) * 0.16;
+          cardObj.position.z += (tz - cardObj.position.z) * 0.16;
 
           const targetRotY =
             -rel * 0.52 +
@@ -1002,13 +1183,13 @@ export default function LusionWebGLStage({
           const targetRotX = isCenter ? -pointerNdc.y * 0.16 : -pointerNdc.y * 0.06;
           const targetRotZ = -rel * 0.08;
 
-          mesh.rotation.x += (targetRotX - mesh.rotation.x) * 0.14;
-          mesh.rotation.y += (targetRotY - mesh.rotation.y) * 0.14;
-          mesh.rotation.z += (targetRotZ - mesh.rotation.z) * 0.14;
+          cardObj.rotation.x += (targetRotX - cardObj.rotation.x) * 0.14;
+          cardObj.rotation.y += (targetRotY - cardObj.rotation.y) * 0.14;
+          cardObj.rotation.z += (targetRotZ - cardObj.rotation.z) * 0.14;
 
           const s = baseScale * Math.max(0.68, 1 - absRel * 0.16) * (isHovered ? 1.04 : 1);
-          mesh.scale.setScalar(s);
-          mesh.visible = absRel < 1.62;
+          cardObj.scale.setScalar(s);
+          cardObj.visible = absRel < 1.62;
         }
       }
 
@@ -1042,8 +1223,13 @@ export default function LusionWebGLStage({
       ringMat2.dispose();
       sculptGeos.forEach((g) => g.dispose());
       sculptMats.forEach((m) => m.dispose());
-      cardGeo.dispose();
-      cardEdgeMat.dispose();
+      cardChassisGeo.dispose();
+      cardBezelGeo.dispose();
+      cardTrimGeo.dispose();
+      artPlateGeo.dispose();
+      cardChassisMat.dispose();
+      cardBezelMat.dispose();
+      cardTrimMat.dispose();
       cardBackMat.dispose();
       cardFrontMats.forEach((m) => m.dispose());
       loadedTextures.forEach((t) => t.dispose());
