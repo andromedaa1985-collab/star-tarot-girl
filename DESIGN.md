@@ -1,71 +1,21 @@
-# 塔罗少女界面设计规范
+# Tarot Girl Design System — Lusion Sculptural Kinetic Studio
 
-塔罗少女采用「白瓷温润画布、曜石星轨祭坛、古铜星芒刻线」设计语言（Porcelain & Obsidian Astral Observatory）。使用场景是用户拿起手机或打开桌面端，安静地抽一张牌、整理心情；机械暗黑塔罗牌面与星轨几何母题承担视觉主体，界面克制、精密且富有仪式感。
+**Benchmark Lineage**: Lusion v3 (`lusion.co`) — real-time interactive sculptural canvas, tactile 3D perspective card physics, generous architectural portals, and one electric cobalt accent (`#1a2ffb`) over cool studio ice-alabaster (`#f0f1fa`) and sculptural obsidian (`#07080e`).
 
-## 色彩与表面
+## 1. Color & Material Tokens
 
-统一使用 `src/design-system.css` 中的语义变量；页面通过现有的 `apple-*` Tailwind 色彩别名引用。组件不自行硬编码另一套散乱强调色（收藏图鉴、选择沙盘与今日抽牌统一共享黑曜石与香槟古铜主色系）。
+| Token | Light Mode (Studio Ice-Alabaster) | Dark Mode (Sculptural Obsidian) | Role |
+| :--- | :--- | :--- | :--- |
+| `--app-bg` | `#f0f1fa` | `#07080e` | Interactive kinetic canvas ground |
+| `--app-surface` | `#ffffff` | `#10121d` | Sculptural portal cards & floating drawers |
+| `--app-surface-hover` | `#e6e8f6` | `#171a29` | Soft interactive lift surface |
+| `--app-text` | `#0b0d14` | `#eef0fb` | Primary sculptural ink |
+| `--app-text-muted` | `#585d72` | `#8f95b2` | Secondary copy & mono telemetry |
+| `--lusion-cobalt` | `#1a2ffb` | `#4a60ff` | Sole electric kinetic accent |
 
-| 用途 | 浅色（白瓷星室） | 深色（曜石夜航） |
-| --- | --- | --- |
-| 页面背景 | `#f3efe7` | `#0b0e13` |
-| 实色卡片与输入表面 | `#faf7f2` | `#121720` |
-| 次级悬停表面 | `#ebe4d8` | `#1a212d` |
-| 主要文字 | `#14161b` | `#f2ece1` |
-| 次级文字（同色相微调） | `#5a544c` | `#a19b90` |
-| 品牌古铜强调 | `#85632b` | `#d6b274` |
-| 星轨金属光泽 | `#c9a362` | `#d6b274` |
-| 分隔细边框 | `#d8cfc0` | `#252e3c` |
-| 仪式黑曜石主舞台 | `#10131a` | `#0e1219` |
+## 2. Signature Interactive Mechanics
 
-材质与层级遵循「单一高度声明」：常规内容面板（`.rail-panel`、`.rail-surface`）采用 16px 建筑级圆角与 1px 细边框，不叠加宽泛灰影；深色黑曜石仪式舞台（`.rail-ritual-stage`）、桌面黑曜石侧栏（`.rail-sidebar`）及悬浮底栏（`.rail-mobile-nav`）采用内嵌 1px 香槟金细线框与定向深阴影形成空间景深。文本选中态、输入光标、滚动条滑块与键盘焦点环均统一着色为古铜金色系。
-
-## 字体与阅读
-
-- 正文与控件：本地 `Railstar Sans` 可变字体，来自 Noto Sans SC 子集；缺字依次回退到系统中文字体。
-- 品牌和仪式性标题：本地 `Railstar Serif`，来自 Noto Serif SC 子集；正文保持无衬线。
-- 页面标题：手机 28px、桌面 30px，字重 500；首页仪式标题采用衬线 22–36px。
-- 内容标题：18px / 1.5；长正文和解读：16px / 1.85–1.9。
-- 辅助说明：13px；导航与简短标记：12px。中文不使用大字距。
-- 解读使用 `rail-reader`，限制到 68ch，并允许长内容换行。
-
-字体使用 `font-display: swap`，许可证、来源和缺字说明见 `public/fonts/README.md`。
-
-## 布局与组件
-
-桌面宽度达到 1024px 时显示 196px 悬浮磨砂侧栏，离窗口边缘 18px。手机底部和桌面共用「今日、日记、探索、我的」四项主导航。手机导航高 72px，底部间距 10px 加安全区域，页面及输入区通过 `--rail-nav-height: 88px` 留出空间。八字、沙盘、守护和记忆图鉴收在探索页，原有路由保持可用。一般页面正文最大宽度 960px；首页对话区 760px。
-
-首页默认呈现今日抽牌入口，只保留一个实心主按钮；提问按需展开，旧对话由「继续上次解读」进入。签到、牌阵、记忆线索与换装收在「签到与更多」，完整记录始终可以从「牌迹」打开。长解读先显示开头，余下内容可完整展开；追问优先，其余消息操作放在「更多」。首次使用不弹出称呼表单，称呼在个人资料中设置。日记复盘、筛选和账户存档细节采用原生 details，避免用更多卡片和说明占据主流程。
-
-新页面复用 `PageHeader` 和 `rail-page`、`rail-page-content`、`rail-panel`、`rail-field`、`rail-button`、`rail-button-secondary`。主要按钮和表单字段至少 48px 高；字段使用 16px 字号，避免 iPhone 聚焦自动放大。基础组件放在 Tailwind 的 components layer，允许页面 utility 调整布局，优先保证标题、说明与操作的顺序清楚。
-
-选择沙盘默认只要求填写 A、B 两个选择，主按钮紧接输入框，使用 `src/simulator.css` 中适配日夜主题的青绿色语义变量，保持至少 54px 高。背景选填并默认折叠；精确模式放在主按钮下方，默认关闭，开启后才展示标准、重要程度和符合程度滑块。关闭时保留已调的评分，但不把它们加入分析。示例与历史记录放在页面下方，按需展开。结果先显示下一步建议与 A/B 的简短对照，长期影响、风险和评分依据可完整展开；从结果返回时将焦点交回第一个选择。
-
-弹窗使用原生 `dialog`，或复用 `useDialogFocus` 管理焦点、Escape 与焦点恢复。表单用可见 label，图标按钮提供名称，选择按钮公开 `aria-pressed`。输入法确认候选字时不得触发提交。
-
-日记保留银色月牙、细轨道与烟灰玻璃书页的原生 SVG 图形。塔罗首页的 SVG 构图直接展示新版牌面与牌背，图形隐藏于辅助技术，SVG 定义按实例隔离，不使用持续动画。动效只服务于状态反馈，支持 `prefers-reduced-motion`；背景色洗与材质模糊保持静态。
-
-## 塔罗牌面
-
-当前产品使用 22 张大阿尔卡那。用户新提供的机械角色参考用于「未来暗黑」系列：黑钛装甲、白陶瓷面罩、精密硬表面结构、克制的红色与冷青灯光。每张图独立生成并保留对应塔罗象征，太阳与女皇使用适度暖光表达自身牌意。全幅 1024×1536，无文字、边框或标识；牌名由界面呈现。
-
-最终资源在 `public/tarot/mecha-v1/`，采用用户通过 MJ 与 Lovart 制作并选定的 22 张牌面和 1 张牌背。源 PNG 保留在用户原目录，仓库只包含 WebP：320×480 缩略图、640×960 常规展示图和 1024×1536 放大图，分别限制为 40、120、250 KiB 以内。保持原构图与色调，不裁切、不添加新画面。映射、文件大小与编码信息见资源目录的 manifest.json 与 README.md。首页只加载展示中的牌面与牌背，抽牌后只预加载抽中的常规图；牌册使用响应式图片并延迟加载，历史记录使用缩略图。`tarotDeck.ts` 同时识别最初 PNG、上一版 neon-v1 及现用图片 URL，只在显示时解析新图片，不改写历史记录或牌局关联。版本化资源使用长期缓存，更新图像时应更换资源目录版本。探索页提供牌册，支持放大、前后翻页、Escape 和焦点恢复。
-
-## 交互动效
-
-收藏卡通过构图、边框与表面工艺表达稀有度：N 哑光窄边，R 银边，SR 金属刻线，SSR 虹彩全息膜与克制星芒。原画保持清楚，闪膜由独立 CSS 层叠加；卡册默认静态，详情的指针与轻触只移动局部反光层与卡面角度，不循环动画渐变、阴影或模糊。减少动态效果时保持静态闪膜。未获得卡片明确标为工艺预览，通知放在顶部，避开输入区与主导航。首批暂用用户已提供的机械塔罗图片，生成新原画后以独立资源替换。
-
-沿用已安装的 Motion，不增加另一套动画引擎。导航选中背景通过独立的桌面和手机 `LayoutGroup` 共享位置，220ms 滑向新入口。页面根节点只做 140ms 淡入，标题按导航方向轻移 16px；不等待旧页面退出、不保留旧路由实例，也不对页面根节点施加 transform，避免影响固定浮层。查询参数变化不重新挂载页面。
-
-提问框与日记弹窗使用短距离位移；主要入场 220ms、退场 160ms、按压反馈 140ms，统一使用 `cubic-bezier(.22,1,.36,1)`。展开区只动画透明度与位移，不动画高度或玻璃模糊。列表不逐条延迟。系统启用减少动态效果时，新增位移与导航滑动立即完成，程序滚动改为直接定位。
-
-参考 [Motion](https://github.com/motiondivision/motion) 的共享布局与减少动态效果机制、[Animate UI](https://github.com/imskyleen/animate-ui) 的短促交互反馈，以及 [Radix Primitives](https://github.com/radix-ui/primitives) 对状态和焦点的处理；本轮按塔罗少女现有组件实现，没有复制整套组件库。
-
-## 参考来源
-
-视觉材质与构图以用户本轮提供的 ORISO 两张参考截图为准；保留塔罗少女自己的品牌角色与牌面。以下既有来源继续用于组件组织和设计原则：
-
-- [Microsoft Fluent 语义设计变量](https://github.com/microsoft/fluentui/blob/master/docs/architecture/design-tokens.md)
-- [Adobe React Spectrum 的交互与无障碍组件](https://github.com/adobe/react-spectrum)
-- [IBM Carbon 的一致组件体系](https://github.com/carbon-design-system/carbon)
-- [Adobe Source Han Sans](https://github.com/adobe-fonts/source-han-sans) 与 [Source Han Serif](https://github.com/adobe-fonts/source-han-serif)
+1. **Real-Time Kinetic Ribbon Field (`LusionFieldCanvas.tsx`)**: 60fps spring-damped `<canvas>` sculptural ribbons and orbital arcs reacting smoothly to pointer velocity and inertia (`prefers-reduced-motion` renders a static sculptural frame).
+2. **3D Sculptural Card Exhibition Stage (`LusionCardStage.tsx`)**: Actual `mecha-v1` black-titanium porcelain android sculptures presented in true 3D perspective with pointer-driven spring tilt (`rotateX`/`rotateY`), two depth-recessed flanking parallax cards, photographic satin specular sheen, and drag/click/keyboard navigation.
+3. **Expanding-Dot Cobalt Sweep Pill (`lusion-pill-cta`)**: Signature capsule CTA with a live cobalt dot that sweeps smoothly across the button into `#1a2ffb` on hover using `cubic-bezier(0.22, 1, 0.36, 1)`.
+4. **Floating Frame Navigation (`Layout.tsx`)**: Floating top bar with centered glass route pills and a full-height curved `目录` overlay drawer (`border-radius: 28px`) replacing any rigid left sidebar; mobile uses a floating capsule dock.

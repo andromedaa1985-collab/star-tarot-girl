@@ -4,18 +4,18 @@
 @import "./motion.css";
 
 :focus-visible {
-  outline: 2px solid var(--app-gold);
+  outline: 2px solid var(--lusion-cobalt);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: rgb(201 163 98 / 28%);
+  background: rgb(26 47 251 / 20%);
   color: var(--app-text);
 }
 
 input,
 textarea {
-  caret-color: var(--app-accent);
+  caret-color: var(--lusion-cobalt);
 }
 
 a {
@@ -42,7 +42,7 @@ a {
 }
 
 @theme {
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-apple-bg: var(--app-bg);
   --color-apple-surface: var(--app-surface);
@@ -52,38 +52,9 @@ a {
   --color-apple-text-muted: var(--app-text-muted);
   --color-apple-accent: var(--app-accent);
   --color-apple-gold: var(--app-gold);
-
-  --animate-blob: blob 7s infinite;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
-
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-
-.animation-delay-2000 { animation-delay: 2s; }
-.animation-delay-4000 { animation-delay: 4s; }
-.animation-delay-6000 { animation-delay: 6s; }
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%) skewX(12deg); }
-  100% { transform: translateX(200%) skewX(12deg); }
-}
-.animate-shimmer {
-  animation: shimmer 3s infinite linear;
-}
-
-@keyframes gold-shine {
-  0%, 100% { opacity: 0.4; filter: brightness(1); }
-  50% { opacity: 1; filter: brightness(1.3) drop-shadow(0 0 10px rgba(214, 178, 116, 0.55)); }
-}
-.animate-gold-shine {
-  animation: gold-shine 2.5s infinite ease-in-out;
-}
 
 html,
 body,
@@ -104,9 +75,6 @@ body,
 
 html, body {
   background-color: var(--app-bg);
-  background-image: var(--app-shell-image);
-  background-attachment: fixed;
-  background-size: cover;
   color: var(--color-apple-text);
   font-family: var(--font-sans);
   font-weight: 400;
@@ -136,7 +104,7 @@ html.dark body {
 }
 
 .app-stage {
-  border-radius: 0;
+  border-radius: 24px;
 }
 
 button {
@@ -147,12 +115,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-@media (min-width: 640px) {
-  .app-stage {
-    border-radius: 20px;
-  }
-}
-
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -161,15 +123,15 @@ button:disabled {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(133 99 43 / 26%);
+  background: rgb(11 13 20 / 18%);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(133 99 43 / 44%);
+  background: rgb(26 47 251 / 52%);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgb(214 178 116 / 22%);
+  background: rgb(238 240 251 / 18%);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgb(214 178 116 / 38%);
+  background: rgb(74 96 255 / 58%);
 }

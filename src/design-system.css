@@ -1,66 +1,75 @@
-/* Railstar: warm alabaster porcelain, deep obsidian monoliths, and burnished astrolabe brass. */
+/*
+ * Tarot Girl — Lusion-Inspired Sculptural Kinetic System
+ * Palette: Cool studio ice-alabaster (#f0f1fa), pure white portals (#ffffff),
+ *          jet obsidian ink (#0b0d14), and one electric cobalt accent (#1a2ffb).
+ * Dark Mode: Deep sculptural obsidian (#07080e), elevated slate (#10121d),
+ *            ice-white ink (#eef0fb), and luminous cobalt (#4357ff).
+ */
+
 :root {
   color-scheme: light;
-  --app-bg: #f3efe7;
-  --app-surface: #faf7f2;
-  --app-surface-hover: #ebe4d8;
-  --app-border: #d8cfc0;
-  --app-text: #14161b;
-  --app-text-muted: #5a544c;
-  --app-accent: #85632b;
-  --app-gold: #c9a362;
-  --app-shell-bg: var(--app-bg);
-  --app-shell-image:
-    radial-gradient(ellipse at 76% 8%, rgb(255 252 246 / 88%) 0%, transparent 52%),
-    radial-gradient(ellipse at 8% 92%, rgb(217 205 186 / 48%) 0%, transparent 50%);
-  --app-stage-bg: #10131a;
-  --app-dock-bg: #11141c;
-  --app-dock-shadow: 0 18px 42px rgb(12 14 20 / 28%);
+  --lusion-cobalt: #1a2ffb;
+  --lusion-cobalt-soft: rgb(26 47 251 / 9%);
+  --lusion-ink: #0b0d14;
+  --lusion-surface-shadow: 0 24px 64px -24px rgb(11 13 20 / 12%), 0 2px 8px rgb(11 13 20 / 4%);
+  --lusion-card-shadow: 0 36px 80px -22px rgb(11 13 20 / 26%), 0 6px 20px -6px rgb(11 13 20 / 10%);
+
+  --app-bg: #f0f1fa;
+  --app-surface: #ffffff;
+  --app-surface-hover: #e6e8f6;
+  --app-border: rgb(11 13 20 / 9%);
+  --app-text: #0b0d14;
+  --app-text-muted: #585d72;
+  --app-accent: #1a2ffb;
+  --app-gold: #1a2ffb;
+  --app-shell-bg: #f0f1fa;
+  --app-shell-image: none;
+  --app-stage-bg: #0b0d14;
+  --app-dock-bg: rgb(255 255 255 / 86%);
+  --app-dock-shadow: 0 18px 44px -14px rgb(11 13 20 / 16%);
   --app-dock-wash: transparent;
-  --rail-accent-soft: #eae2d3;
-  --rail-glass-bg: #f8f4ec;
-  --rail-reading-bg: #fcf9f4;
-  --rail-glass-border: #d8cfc0;
-  --rail-glass-highlight: rgb(255 253 249 / 85%);
-  --rail-glass-filter: none;
-  --rail-shadow: 0 14px 34px rgb(22 20 16 / 9%);
-  --rail-nav-height: 86px;
-  --rail-content-width: 960px;
+
+  --rail-accent-soft: rgb(26 47 251 / 8%);
+  --rail-glass-bg: rgb(255 255 255 / 78%);
+  --rail-reading-bg: rgb(255 255 255 / 92%);
+  --rail-glass-border: rgb(11 13 20 / 9%);
+  --rail-glass-highlight: rgb(255 255 255 / 92%);
+  --rail-glass-filter: blur(20px) saturate(140%);
+  --rail-shadow: var(--lusion-surface-shadow);
+  --rail-nav-height: 82px;
+  --rail-content-width: 1120px;
+  --lusion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --app-bg: #0b0e13;
-  --app-surface: #121720;
-  --app-surface-hover: #1a212d;
-  --app-border: #252e3c;
-  --app-text: #f2ece1;
-  --app-text-muted: #a19b90;
-  --app-accent: #d6b274;
-  --app-gold: #d6b274;
-  --app-shell-image:
-    radial-gradient(ellipse at 74% 8%, rgb(34 43 60 / 52%) 0%, transparent 52%),
-    radial-gradient(ellipse at 12% 94%, rgb(64 51 33 / 24%) 0%, transparent 48%);
-  --app-stage-bg: #0e1219;
-  --app-dock-bg: #10141d;
-  --rail-accent-soft: #1b2230;
-  --rail-glass-bg: #131821;
-  --rail-reading-bg: #141922;
-  --rail-glass-border: #263040;
-  --rail-glass-highlight: rgb(245 236 220 / 8%);
-  --rail-shadow: 0 20px 48px rgb(3 5 9 / 46%);
-}
+  --lusion-cobalt: #4a60ff;
+  --lusion-cobalt-soft: rgb(74 96 255 / 16%);
+  --lusion-ink: #eef0fb;
+  --lusion-surface-shadow: 0 28px 72px -20px rgb(0 0 0 / 62%), 0 2px 10px rgb(0 0 0 / 32%);
+  --lusion-card-shadow: 0 42px 92px -20px rgb(0 0 0 / 78%), 0 10px 28px -8px rgb(26 47 251 / 18%);
 
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --rail-glass-bg: rgb(250 247 242 / 82%);
-    --rail-reading-bg: rgb(252 249 244 / 96%);
-    --rail-glass-filter: blur(18px) saturate(112%);
-  }
-  .dark {
-    --rail-glass-bg: rgb(19 24 33 / 82%);
-    --rail-reading-bg: rgb(20 25 34 / 96%);
-  }
+  --app-bg: #07080e;
+  --app-surface: #10121d;
+  --app-surface-hover: #171a29;
+  --app-border: rgb(238 240 251 / 10%);
+  --app-text: #eef0fb;
+  --app-text-muted: #8f95b2;
+  --app-accent: #5268ff;
+  --app-gold: #788bff;
+  --app-shell-bg: #07080e;
+  --app-shell-image: none;
+  --app-stage-bg: #0c0e17;
+  --app-dock-bg: rgb(16 18 29 / 84%);
+  --app-dock-shadow: 0 22px 54px rgb(0 0 0 / 60%);
+
+  --rail-accent-soft: rgb(74 96 255 / 14%);
+  --rail-glass-bg: rgb(16 18 29 / 76%);
+  --rail-reading-bg: rgb(16 18 29 / 94%);
+  --rail-glass-border: rgb(238 240 251 / 10%);
+  --rail-glass-highlight: rgb(238 240 251 / 6%);
+  --rail-glass-filter: blur(20px) saturate(135%);
+  --rail-shadow: var(--lusion-surface-shadow);
 }
 
 @theme {
@@ -90,48 +99,222 @@ button, a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ==========================================================================
+   LUSION FLOATING SPATIAL SHELL
+   ========================================================================== */
+
 .rail-app {
   display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   height: 100dvh;
   width: 100%;
   padding-top: var(--app-safe-top);
   background-color: var(--app-bg);
-  background-image: var(--app-shell-image);
   color: var(--app-text);
+  position: relative;
+  overflow: hidden;
+}
+
+.lusion-topbar {
+  position: relative;
+  z-index: 50;
+  height: 70px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.lusion-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--app-text);
+  text-decoration: none;
+}
+
+.lusion-brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lusion-cobalt);
+  flex-shrink: 0;
+  transition: transform 280ms var(--lusion-ease);
+}
+
+.lusion-brand:hover .lusion-brand-dot {
+  transform: scale(1.35);
+}
+
+.lusion-brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.lusion-brand-sub {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--app-text-muted);
+  text-transform: uppercase;
+}
+
+.lusion-desktop-nav {
+  display: none;
+}
+
+.lusion-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lusion-icon-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--rail-glass-bg);
+  backdrop-filter: var(--rail-glass-filter);
+  -webkit-backdrop-filter: var(--rail-glass-filter);
+  color: var(--app-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 200ms var(--lusion-ease), background-color 200ms var(--lusion-ease), transform 200ms var(--lusion-ease);
+}
+
+.lusion-icon-pill:hover {
+  border-color: var(--lusion-cobalt);
+  background: var(--app-surface);
+  transform: translateY(-1px);
+}
+
+.lusion-menu-pill {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 22px -12px rgb(11 13 20 / 22%);
+  transition: background-color 240ms var(--lusion-ease), color 240ms var(--lusion-ease), border-color 240ms var(--lusion-ease);
+}
+
+.lusion-menu-pill:hover,
+.lusion-menu-pill[aria-expanded="true"] {
+  background: var(--lusion-ink);
+  color: var(--app-bg);
+  border-color: var(--lusion-ink);
+}
+
+.lusion-menu-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.lusion-menu-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Lusion Floating Full-Curve Menu Drawer */
+.lusion-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(7 8 14 / 42%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lusion-drawer {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 95;
+  width: min(400px, calc(100vw - 32px));
+  border-radius: 28px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 36px 96px rgb(7 8 14 / 36%);
+  padding: 26px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.lusion-drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+  transition: background-color 200ms var(--lusion-ease), color 200ms var(--lusion-ease), padding-left 220ms var(--lusion-ease);
+}
+
+.lusion-drawer-link:hover,
+.lusion-drawer-link.active {
+  background: var(--lusion-cobalt);
+  color: #ffffff;
+  padding-left: 22px;
+}
+
+.lusion-drawer-link-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.6;
 }
 
 .rail-main {
   min-width: 0;
   flex: 1;
-  height: 100%;
+  min-height: 0;
   overflow: hidden;
   position: relative;
+  z-index: 10;
 }
 
-.rail-sidebar {
-  display: none;
-}
-
-/* Centered obsidian dock on mobile & tablet viewports (<1024px) */
+/* Mobile Floating Capsule Navigation Dock (<1024px) */
 .rail-mobile-nav {
-  height: 66px;
+  height: 64px;
   position: fixed;
-  left: 16px;
-  right: 16px;
+  left: 14px;
+  right: 14px;
   bottom: calc(10px + var(--app-safe-bottom));
   max-width: 420px;
   margin-inline: auto;
-  border: 1px solid rgb(214 178 116 / 26%);
+  border: 1px solid var(--app-border);
   border-radius: 999px;
   z-index: 50;
   padding: 5px;
   display: flex;
   justify-content: space-around;
   box-shadow: var(--app-dock-shadow);
-  background: rgb(16 19 26 / 93%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: var(--app-dock-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
 
 .rail-nav-item {
@@ -143,27 +326,22 @@ button, a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 7px 4px;
+  gap: 2px;
+  padding: 6px 4px;
   border-radius: 999px;
-  color: #a6a095;
-  font-size: 12px;
-  line-height: 1.25;
-  font-weight: 500;
-  transition: color 180ms ease, background-color 180ms ease;
+  color: var(--app-text-muted);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  transition: color 200ms var(--lusion-ease), background-color 200ms var(--lusion-ease);
 }
 
 .rail-nav-item:hover {
-  color: #f3ede2;
-  background: rgb(255 255 255 / 5%);
+  color: var(--app-text);
 }
 
 .rail-nav-item.active {
-  color: #f7f1e5;
-}
-
-.rail-nav-item.active .rail-nav-icon {
-  color: #d6b274;
+  color: #ffffff;
 }
 
 .rail-nav-indicator {
@@ -171,8 +349,7 @@ button, a {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgb(214 178 116 / 15%);
-  border: 1px solid rgb(214 178 116 / 38%);
+  background: var(--lusion-cobalt);
 }
 
 .rail-nav-icon,
@@ -181,12 +358,301 @@ button, a {
   z-index: 1;
 }
 
+/* ==========================================================================
+   SIGNATURE LUSION EXPANDING-DOT ROLLING PILL CTA
+   ========================================================================== */
+
+.lusion-pill-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 0 24px 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--lusion-ink);
+  background: var(--lusion-ink);
+  color: var(--app-bg);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 18px 40px -16px rgb(11 13 20 / 34%);
+  transition: transform 280ms var(--lusion-ease), border-color 280ms var(--lusion-ease), box-shadow 280ms var(--lusion-ease);
+}
+
+.lusion-pill-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--lusion-cobalt);
+  transform: translateX(-101%);
+  transition: transform 380ms var(--lusion-ease);
+}
+
+.lusion-pill-cta:hover:not(:disabled) {
+  border-color: var(--lusion-cobalt);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 24px 48px -16px rgb(26 47 251 / 46%);
+}
+
+.lusion-pill-cta:hover:not(:disabled)::before {
+  transform: translateX(0);
+}
+
+.lusion-pill-cta:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.lusion-pill-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lusion-pill-cta-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lusion-cobalt);
+  flex-shrink: 0;
+  transition: background-color 260ms var(--lusion-ease), transform 260ms var(--lusion-ease);
+}
+
+.lusion-pill-cta:hover:not(:disabled) .lusion-pill-cta-dot {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+.lusion-pill-cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  transition: transform 280ms var(--lusion-ease), background-color 280ms var(--lusion-ease);
+}
+
+.dark .lusion-pill-cta-arrow {
+  background: rgb(11 13 20 / 16%);
+}
+
+.lusion-pill-cta:hover:not(:disabled) .lusion-pill-cta-arrow {
+  background: rgb(255 255 255 / 22%);
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   3D SCULPTURAL TAROT CARD STAGE (LusionCardStage.tsx)
+   ========================================================================== */
+
+.lusion-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 470px;
+  padding: 20px 18px 18px;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 56%);
+  border: 1px solid var(--app-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--lusion-surface-shadow);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.dark .lusion-stage {
+  background: rgb(16 18 29 / 64%);
+}
+
+.lusion-stage--compact {
+  min-height: 430px;
+}
+
+.lusion-stage-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%);
+  margin-left: -120px;
+  margin-top: -120px;
+  font-family: var(--font-serif);
+  font-size: clamp(130px, 16vw, 220px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgb(11 13 20 / 4.5%);
+  pointer-events: none;
+  transition: transform 240ms var(--lusion-ease);
+}
+
+.dark .lusion-stage-watermark {
+  color: rgb(238 240 251 / 5%);
+}
+
+.lusion-deck-scene {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  padding: 14px 0 22px;
+}
+
+.lusion-card-flank {
+  position: absolute;
+  width: 168px;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgb(11 13 20 / 12%);
+  background: #d0cdc6;
+  opacity: 0.62;
+  box-shadow: 0 22px 48px -18px rgb(11 13 20 / 28%);
+  transition: transform 360ms var(--lusion-ease), opacity 260ms var(--lusion-ease);
+  transform-style: preserve-3d;
+}
+
+.dark .lusion-card-flank {
+  border-color: rgb(238 240 251 / 14%);
+  opacity: 0.44;
+}
+
+.lusion-card-flank--left {
+  left: calc(50% - 208px);
+  transform: translate3d(0, 8px, -70px) rotateY(18deg) rotateZ(-9deg);
+}
+
+.lusion-card-flank--right {
+  right: calc(50% - 208px);
+  transform: translate3d(0, 8px, -70px) rotateY(-18deg) rotateZ(9deg);
+}
+
+.lusion-card-flank:hover {
+  opacity: 0.9;
+}
+
+.lusion-card-flank img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.lusion-card-hero {
+  position: relative;
+  z-index: 6;
+  width: min(74%, 262px);
+  aspect-ratio: 2 / 3;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 65%);
+  background: #cfccc6;
+  box-shadow: var(--lusion-card-shadow);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 220ms var(--lusion-ease), box-shadow 260ms var(--lusion-ease);
+}
+
+.dark .lusion-card-hero {
+  border-color: rgb(238 240 251 / 24%);
+}
+
+.lusion-card-hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.lusion-card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  transition: opacity 240ms var(--lusion-ease);
+}
+
+.lusion-card-overlay-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgb(11 13 20 / 82%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f4f5fc;
+  border: 1px solid rgb(255 255 255 / 16%);
+}
+
+.lusion-card-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4f67ff;
+}
+
+.lusion-stage-bar {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 18px;
+  border-radius: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+}
+
+.lusion-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--app-border);
+  background: var(--app-bg);
+  color: var(--app-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 200ms var(--lusion-ease), color 200ms var(--lusion-ease), border-color 200ms var(--lusion-ease);
+}
+
+.lusion-circle-btn:hover {
+  background: var(--lusion-cobalt);
+  border-color: var(--lusion-cobalt);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   CORE COMPONENT PRIMITIVES
+   ========================================================================== */
+
 @layer components {
   .rail-page {
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 32px 20px calc(112px + var(--app-safe-bottom));
+    padding: 16px 18px calc(102px + var(--app-safe-bottom));
     color: var(--app-text);
     scrollbar-width: thin;
     scrollbar-color: var(--app-border) transparent;
@@ -200,21 +666,21 @@ button, a {
 
   .rail-page-header {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
     max-width: var(--rail-content-width);
-    margin: 0 auto 30px;
+    margin: 0 auto 28px;
     padding-bottom: 18px;
     border-bottom: 1px solid var(--app-border);
   }
 
   .rail-page-title {
-    font-family: var(--font-serif);
-    font-size: 30px;
-    line-height: 1.32;
-    letter-spacing: -0.02em;
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-size: clamp(30px, 3.8vw, 46px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 700;
     color: var(--app-text);
     margin: 0;
   }
@@ -222,17 +688,20 @@ button, a {
   .rail-page-description {
     color: var(--app-text-muted);
     font-size: 14px;
-    line-height: 1.8;
-    max-width: 54ch;
+    line-height: 1.75;
+    max-width: 56ch;
     margin-top: 8px;
   }
 
   .rail-eyebrow {
-    color: var(--app-accent);
-    font-size: 12px;
-    line-height: 20px;
-    font-weight: 500;
-    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    color: var(--lusion-cobalt);
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
   }
 
   .rail-back {
@@ -241,25 +710,25 @@ button, a {
     align-items: center;
     color: var(--app-text-muted);
     font-size: 13px;
-    margin-bottom: 12px;
-    padding-block: 2px;
-    transition: color 160ms ease;
+    font-weight: 500;
+    margin-bottom: 10px;
+    transition: color 180ms var(--lusion-ease);
   }
 
   .rail-back:hover {
-    color: var(--app-text);
+    color: var(--lusion-cobalt);
   }
 
   .rail-header-action {
     flex-shrink: 0;
   }
 
-  /* Declare elevation once: crisp architectural 1px border, 16px gallery radius, no ghost-card blur halo */
   .rail-surface,
   .rail-panel {
     background: var(--app-surface);
     border: 1px solid var(--app-border);
-    border-radius: 16px;
+    border-radius: 22px;
+    box-shadow: var(--lusion-surface-shadow);
   }
 
   .rail-panel {
@@ -267,16 +736,15 @@ button, a {
   }
 
   .rail-section-title {
-    font-family: var(--font-serif);
     font-size: 19px;
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    font-weight: 700;
     color: var(--app-text);
   }
 
   .rail-body {
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.85;
     color: var(--app-text);
   }
@@ -289,22 +757,22 @@ button, a {
 
   .rail-button,
   .rail-button-secondary {
-    min-height: 48px;
+    min-height: 46px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 12px 22px;
+    padding: 11px 22px;
     border: 1px solid transparent;
     border-radius: 999px;
-    font-size: 15px;
-    line-height: 1.45;
-    font-weight: 500;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 600;
+    transition: background-color 220ms var(--lusion-ease), border-color 220ms var(--lusion-ease), color 220ms var(--lusion-ease), transform 200ms var(--lusion-ease);
   }
 
   .rail-button {
-    background: var(--app-text);
+    background: var(--lusion-ink);
     color: var(--app-bg);
   }
 
@@ -314,18 +782,20 @@ button, a {
     border-color: var(--app-border);
   }
 
-  .rail-button:hover {
-    opacity: 0.92;
+  .rail-button:hover:not(:disabled) {
+    background: var(--lusion-cobalt);
+    color: #ffffff;
+    transform: translateY(-1px);
   }
 
-  .rail-button-secondary:hover {
-    background: var(--app-surface-hover);
-    border-color: var(--app-accent);
+  .rail-button-secondary:hover:not(:disabled) {
+    border-color: var(--lusion-cobalt);
+    color: var(--lusion-cobalt);
   }
 
-  .rail-button:active,
-  .rail-button-secondary:active {
-    transform: scale(0.985);
+  .rail-button:active:not(:disabled),
+  .rail-button-secondary:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   .rail-button:disabled,
@@ -338,19 +808,19 @@ button, a {
     width: 100%;
     min-height: 48px;
     border: 1px solid var(--app-border);
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--app-surface);
-    padding: 12px 14px;
+    padding: 12px 16px;
     color: var(--app-text);
     font-size: 16px;
     line-height: 1.6;
     outline: none;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    transition: border-color 180ms var(--lusion-ease), box-shadow 180ms var(--lusion-ease);
   }
 
   .rail-field:focus {
-    border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px var(--rail-accent-soft);
+    border-color: var(--lusion-cobalt);
+    box-shadow: 0 0 0 4px var(--lusion-cobalt-soft);
   }
 
   .rail-field::placeholder {
@@ -359,8 +829,8 @@ button, a {
   }
 
   .rail-empty {
-    border: 1px solid var(--app-border);
-    border-radius: 16px;
+    border: 1px dashed var(--app-border);
+    border-radius: 22px;
     padding: 40px 24px;
     text-align: center;
     color: var(--app-text-muted);
@@ -370,7 +840,7 @@ button, a {
   }
 
   .rail-reader {
-    max-width: 68ch;
+    max-width: 66ch;
     font-size: 16px;
     line-height: 1.9;
     overflow-wrap: anywhere;
@@ -384,7 +854,7 @@ button, a {
 .dark .soft-card {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: 22px;
 }
 
 .glass-pill,
@@ -399,12 +869,12 @@ dialog[open],
 [role="dialog"][aria-modal="true"] {
   background: var(--rail-reading-bg);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
-  box-shadow: 0 28px 80px rgb(6 8 12 / 36%);
+  border-radius: 26px;
+  box-shadow: 0 36px 96px rgb(7 8 14 / 36%);
 }
 
 .rail-glass-backdrop {
-  background: rgb(10 12 18 / 58%);
+  background: rgb(7 8 14 / 52%);
 }
 
 .rail-app [class*="text-[8px]"],
@@ -438,227 +908,212 @@ dialog select {
   opacity: 1;
 }
 
-/* --- Today Ritual Altar (/app) --- */
+/* ==========================================================================
+   HOME STUDIO (/app) — LUSION SCULPTURAL WORKSPACE
+   ========================================================================== */
+
 .rail-home-header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 50;
-  height: 76px;
-  padding: 16px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
+  gap: 12px;
+  padding: 6px 18px 10px;
+  max-width: 1240px;
+  margin-inline: auto;
+  position: relative;
+  z-index: 30;
 }
 
-.rail-home-header > * {
-  pointer-events: auto;
+.rail-home-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
 }
 
-.rail-home--conversation .rail-home-header {
-  background: linear-gradient(to bottom, var(--app-bg) 76%, transparent);
-}
-
-.rail-home-label,
 .rail-history-button,
 .rail-home-header > button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 38px;
+  padding: 6px 16px;
   border-radius: 999px;
   border: 1px solid var(--app-border);
   background: var(--rail-glass-bg);
   backdrop-filter: var(--rail-glass-filter);
   -webkit-backdrop-filter: var(--rail-glass-filter);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--app-text);
-}
-
-.rail-home-label svg {
-  color: var(--app-accent);
+  transition: border-color 180ms var(--lusion-ease), background-color 180ms var(--lusion-ease);
 }
 
 .rail-history-button:hover,
 .rail-home-header > button:hover {
-  background: var(--app-surface-hover);
-  border-color: var(--app-accent);
-}
-
-.rail-icon-button {
-  height: 44px;
-  width: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--app-border);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--app-text-muted);
+  border-color: var(--lusion-cobalt);
   background: var(--app-surface);
 }
 
-.rail-energy {
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--rail-accent-soft);
-  color: var(--app-accent);
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+.rail-home-scroll {
+  height: calc(100% - 54px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px 18px calc(122px + var(--app-safe-bottom));
 }
 
-.rail-home-focus {
+.rail-home--conversation .rail-home-scroll {
+  padding-bottom: calc(182px + var(--app-safe-bottom));
+}
+
+.lusion-home-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  padding: 10px 0 0;
+  gap: 28px;
 }
 
-/* Engraved Obsidian Tarot Monolith */
-.rail-ritual-stage {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgb(214 178 116 / 32%);
-  border-radius: 20px;
-  padding: 26px 24px 26px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(214 178 116 / 13%) 0%, transparent 56%),
-    radial-gradient(ellipse at 22% 96%, rgb(92 126 150 / 16%) 0%, transparent 52%),
-    var(--app-stage-bg);
-  color: #f4efe6;
-  text-align: center;
-  box-shadow: 0 26px 60px rgb(12 14 20 / 24%);
+.rail-home--conversation .lusion-home-wrap {
+  max-width: 820px;
 }
 
-/* Inner engraved astrolabe plate frame */
-.rail-ritual-stage::before {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1px solid rgb(214 178 116 / 18%);
-  border-radius: 13px;
-  pointer-events: none;
+.lusion-home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
 }
 
-.rail-ritual-meta {
-  position: relative;
-  z-index: 2;
+.lusion-home-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.lusion-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--rail-glass-bg);
+  backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.lusion-eyebrow-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lusion-cobalt);
+}
+
+.lusion-hero-title {
+  font-size: clamp(38px, 5vw, 66px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.lusion-hero-sub {
+  max-width: 40ch;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--app-text-muted);
+}
+
+/* Tactile Lusion Spread Pill Grid */
+.lusion-spread-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lusion-spread-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--app-border);
+  background: var(--rail-glass-bg);
+  backdrop-filter: blur(12px);
+  text-align: left;
+  color: var(--app-text);
+  transition: border-color 220ms var(--lusion-ease), background-color 220ms var(--lusion-ease), transform 220ms var(--lusion-ease), box-shadow 220ms var(--lusion-ease);
+}
+
+.lusion-spread-tile:hover:not(:disabled) {
+  border-color: rgb(26 47 251 / 42%);
+  transform: translateY(-2px);
+}
+
+.lusion-spread-tile[data-active="true"] {
+  background: var(--app-surface);
+  border-color: var(--lusion-cobalt);
+  box-shadow: 0 14px 32px -16px rgb(26 47 251 / 32%);
+}
+
+.lusion-spread-tile-top {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 0 auto 14px;
-  color: #c9b084;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--app-text-muted);
 }
 
-.rail-ritual-meta::before,
-.rail-ritual-meta::after {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(214 178 116 / 48%), transparent);
+.lusion-spread-tile[data-active="true"] .lusion-spread-tile-top {
+  color: var(--lusion-cobalt);
 }
 
-.rail-ritual-title {
+.lusion-spread-tile-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Compact Companion Corner inside Stage */
+.lusion-stage-wrap {
   position: relative;
-  z-index: 2;
-  font-size: clamp(27px, 3.3vw, 38px);
-  font-weight: 600;
-  line-height: 1.38;
-  letter-spacing: -0.02em;
-  color: #f7f2e8;
-}
-
-.rail-ritual-description {
-  position: relative;
-  z-index: 2;
-  color: #b4afa5;
-  font-size: 14px;
-  margin-top: 8px;
-}
-
-.rail-ritual-art {
-  height: 266px;
-  position: relative;
-  z-index: 2;
-  max-width: 540px;
-  width: 100%;
-  margin: 8px auto 12px;
-}
-
-.rail-ritual-art > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 
 .rail-stage-pet {
-  bottom: 8px;
-  right: 2%;
-  width: 104px;
-  height: 104px;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 72px;
+  height: 72px;
+  z-index: 20;
 }
 
 .rail-stage-pet [role="button"]:focus-visible {
-  outline: 2px solid #d6b274;
+  outline: 2px solid var(--lusion-cobalt);
   outline-offset: 3px;
-  border-radius: 16px;
-}
-
-/* Integrated Altar Trigger Bar inside the Monolith */
-.rail-ritual-actions {
-  position: relative;
-  z-index: 31;
-  width: 100%;
-  max-width: 360px;
-  margin: 4px auto 0;
-}
-
-.rail-draw-button.rail-button {
-  min-height: 52px;
-  background: linear-gradient(180deg, #ead1a0 0%, #c9a15d 100%);
-  color: #12141a;
-  border: 1px solid rgb(255 244 218 / 45%);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 34%);
-}
-
-.rail-draw-button.rail-button:hover {
-  opacity: 1;
-  background: linear-gradient(180deg, #f1dab0 0%, #d3ac6a 100%);
-}
-
-.rail-ritual-resume {
-  margin: 10px auto 0;
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  color: #cfc8bc;
-  font-size: 13px;
-  transition: color 160ms ease, background-color 160ms ease;
-}
-
-.rail-ritual-resume:hover {
-  color: #fff9ee;
-  background: rgb(255 255 255 / 7%);
+  border-radius: 18px;
 }
 
 .rail-home-tools {
   width: 100%;
-  max-width: 560px;
+  max-width: 720px;
   margin-inline: auto;
 }
 
@@ -666,14 +1121,19 @@ dialog select {
   list-style: none;
   width: fit-content;
   margin-inline: auto;
-  padding: 10px 18px;
-  min-height: 44px;
+  padding: 10px 20px;
+  min-height: 42px;
   border-radius: 999px;
-  transition: background-color 160ms ease, color 160ms ease;
+  border: 1px solid var(--app-border);
+  background: var(--rail-glass-bg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  transition: border-color 180ms var(--lusion-ease), color 180ms var(--lusion-ease);
 }
 
 .rail-home-tools > summary:hover {
-  background: var(--app-surface-hover);
+  border-color: var(--lusion-cobalt);
   color: var(--app-text);
 }
 
@@ -682,66 +1142,66 @@ dialog select {
 }
 
 .rail-home-tools > summary::after {
-  content: "＋";
-  display: inline-block;
-  margin-left: 10px;
-  color: var(--app-accent);
+  content: " +";
+  color: var(--lusion-cobalt);
 }
 
 .rail-home-tools[open] > summary::after {
-  content: "−";
+  content: " −";
 }
 
 .rail-home-tools[open] {
-  padding: 0 20px 20px;
+  padding: 16px 22px 22px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: 24px;
+  box-shadow: var(--lusion-surface-shadow);
 }
 
+/* Conversation & Composer */
 .rail-reading-bubble {
   max-width: 68ch;
   width: 100%;
   font-size: 16px;
   line-height: 1.9;
+  border-radius: 22px;
 }
 
 .rail-ai-bubble {
   background: var(--rail-reading-bg);
   color: var(--app-text);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  box-shadow: var(--lusion-surface-shadow);
 }
 
 .rail-user-bubble {
-  background: var(--rail-accent-soft);
-  color: var(--app-text);
-  border-radius: 16px;
+  background: var(--lusion-ink);
+  color: var(--app-bg);
 }
 
 .rail-composer-position {
   position: absolute;
   inset: auto 0 calc(var(--rail-nav-height) + var(--app-safe-bottom) + 12px);
   z-index: 40;
-  padding-inline: 20px;
+  padding-inline: 18px;
 }
 
 .rail-composer {
   background: var(--rail-glass-bg);
   border: 1px solid var(--app-border);
-  border-radius: 20px;
-  box-shadow: var(--rail-shadow);
+  border-radius: 999px;
+  box-shadow: var(--lusion-surface-shadow);
   backdrop-filter: var(--rail-glass-filter);
   -webkit-backdrop-filter: var(--rail-glass-filter);
 }
 
 .rail-composer button {
-  border-radius: 50%;
+  border-radius: 999px;
 }
 
 .rail-composer button[aria-label="发送"] {
-  background: var(--app-text);
-  color: var(--app-bg);
+  background: var(--lusion-cobalt);
+  color: #ffffff;
 }
 
 .rail-composer > div {
@@ -749,7 +1209,7 @@ dialog select {
 }
 
 .rail-composer input:focus-visible {
-  outline: 2px solid var(--app-accent);
+  outline: 2px solid var(--lusion-cobalt);
   outline-offset: 2px;
 }
 
@@ -761,61 +1221,75 @@ dialog select {
   flex-basis: 100%;
 }
 
-.rail-home details > summary:focus-visible {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-
 .rail-explore-list {
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  background: var(--app-surface);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
 }
 
-.rail-explore-list li + li {
-  border-top: 1px solid var(--app-border);
+.rail-explore-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  box-shadow: var(--lusion-surface-shadow);
+  transition: transform 240ms var(--lusion-ease), border-color 240ms var(--lusion-ease), box-shadow 240ms var(--lusion-ease);
+}
+
+.rail-explore-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--lusion-cobalt);
+  box-shadow: 0 24px 56px -20px rgb(26 47 251 / 22%);
 }
 
 .rail-explore-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--app-border);
-  background: var(--app-bg);
-  color: var(--app-accent);
+  background: var(--lusion-cobalt-soft);
+  color: var(--lusion-cobalt);
+  flex-shrink: 0;
 }
 
 .rail-profile-card {
   position: relative;
   background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 24px;
+  box-shadow: var(--lusion-surface-shadow);
 }
 
 .rail-diary-intro {
   position: relative;
-  border: 1px solid rgb(214 178 116 / 30%);
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 92% 0%, rgb(214 178 116 / 14%), transparent 58%),
-    var(--app-stage-bg);
-  color: #f4efe6;
-  box-shadow: 0 20px 48px rgb(12 14 20 / 20%);
+  border: 1px solid var(--app-border);
+  border-radius: 26px;
+  background: var(--lusion-ink);
+  color: #f4f5fc;
+  box-shadow: var(--lusion-card-shadow);
+}
+
+.dark .rail-diary-intro {
+  background: #121524;
+  border-color: rgb(74 96 255 / 28%);
 }
 
 .rail-diary-intro .rail-diary-eyebrow,
 .rail-diary-intro .rail-diary-stats {
-  color: #c8b28a;
+  color: rgb(238 240 251 / 66%);
+  font-family: var(--font-mono);
 }
 
 .rail-diary-intro .rail-diary-question {
-  color: #f7f2e8;
-  font-family: var(--font-serif);
-  font-weight: 500;
+  color: #ffffff;
+  font-weight: 600;
   font-size: 22px;
-  line-height: 1.75;
+  line-height: 1.65;
 }
 
 .rail-diary-tools,
@@ -825,6 +1299,7 @@ dialog select {
 
 .rail-diary-record {
   background: var(--app-surface);
+  border-radius: 20px;
 }
 
 .rail-diary-empty {
@@ -836,88 +1311,54 @@ dialog select {
   padding-top: max(16px, var(--app-safe-top));
 }
 
-/* Committed Obsidian Desktop Left Rail (>=1024px) */
+/* ==========================================================================
+   DESKTOP SPATIAL PROPORTIONS (>=1024px)
+   ========================================================================== */
+
 @media (min-width: 1024px) {
   :root {
     --rail-nav-height: 0px;
   }
 
-  .rail-sidebar {
-    display: flex;
-    width: 212px;
-    height: calc(100% - 32px);
-    min-height: 0;
-    overflow-y: auto;
-    flex-shrink: 0;
-    margin: 16px 0 16px 16px;
-    padding: 26px 14px 16px;
-    border: 1px solid rgb(214 178 116 / 24%);
-    border-radius: 18px;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgb(214 178 116 / 10%) 0%, transparent 55%),
-      #10131a;
-    color: #ebe5d9;
-    box-shadow: 0 22px 52px rgb(10 12 18 / 22%);
-    flex-direction: column;
-    gap: 28px;
+  .lusion-topbar {
+    height: 82px;
+    padding: 0 40px;
   }
 
-  .rail-sidebar-brand {
-    padding: 0 12px 18px;
-    border-bottom: 1px solid rgb(214 178 116 / 18%);
-    display: flex;
+  .lusion-brand-sub {
+    display: inline-block;
+  }
+
+  .lusion-desktop-nav {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    color: #f6f0e4;
-  }
-
-  .rail-sidebar-brand > svg {
-    color: #d6b274;
-    width: 22px;
-    height: 22px;
-  }
-
-  .rail-sidebar-brand strong {
-    font-family: var(--font-serif);
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .rail-sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .rail-sidebar .rail-nav-item {
-    flex-direction: row;
-    justify-content: flex-start;
-    padding: 12px 14px;
-    gap: 12px;
-    font-size: 14px;
-    flex: none;
-    border-radius: 12px;
-  }
-
-  .rail-sidebar-footer {
-    margin-top: auto;
-    border-top: 1px solid rgb(214 178 116 / 16%);
-    padding-top: 14px;
-    display: flex;
-    flex-direction: column;
     gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--app-border);
+    background: var(--rail-glass-bg);
+    backdrop-filter: var(--rail-glass-filter);
+    -webkit-backdrop-filter: var(--rail-glass-filter);
+    box-shadow: 0 12px 32px -18px rgb(11 13 20 / 18%);
   }
 
-  .rail-sidebar-footer .rail-nav-item {
+  .lusion-desktop-link {
+    position: relative;
+    padding: 8px 18px;
+    border-radius: 999px;
     font-size: 13px;
-    padding: 10px 12px;
+    font-weight: 600;
+    color: var(--app-text-muted);
+    transition: color 200ms var(--lusion-ease), background-color 200ms var(--lusion-ease);
   }
 
-  .rail-sidebar-footer .rail-nav-item.active {
-    background: rgb(214 178 116 / 15%);
-    border: 1px solid rgb(214 178 116 / 38%);
-    color: #f7f1e5;
+  .lusion-desktop-link:hover {
+    color: var(--app-text);
+  }
+
+  .lusion-desktop-link.active {
+    background: var(--lusion-ink);
+    color: var(--app-bg);
   }
 
   .rail-mobile-nav {
@@ -926,173 +1367,112 @@ dialog select {
 
   @layer components {
     .rail-page {
-      padding: 44px 48px 56px;
-    }
-    .rail-page-title {
-      font-size: 34px;
+      padding: 20px 44px 56px;
     }
   }
 
   .rail-home-header {
-    height: 82px;
-    padding-inline: 40px;
+    padding: 4px 40px 8px;
   }
 
-  .rail-home-focus {
-    padding-top: 20px;
+  .rail-home-scroll {
+    padding: 12px 40px 48px;
   }
 
-  .rail-ritual-stage {
-    padding: 34px 32px 30px;
+  .lusion-home-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 52px;
+    min-height: calc(100dvh - 200px);
   }
 
-  .rail-ritual-art {
-    height: 256px;
+  .lusion-stage {
+    min-height: 560px;
+    padding: 28px 26px 22px;
+  }
+
+  .lusion-card-hero {
+    width: 286px;
+  }
+
+  .lusion-card-flank {
+    width: 196px;
+  }
+
+  .lusion-card-flank--left {
+    left: calc(50% - 250px);
+  }
+
+  .lusion-card-flank--right {
+    right: calc(50% - 250px);
   }
 
   .rail-stage-pet {
-    width: 118px;
-    height: 118px;
-    right: 3%;
+    width: 84px;
+    height: 84px;
+    right: 20px;
+    top: 20px;
   }
 }
 
 @media (max-width: 480px) {
-  @layer components {
-    .rail-page-header {
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .rail-panel {
-      padding: 20px;
-    }
+  .lusion-card-flank--left {
+    left: calc(50% - 164px);
+    width: 132px;
   }
 
-  .rail-home-scroll {
-    padding-inline: 16px;
+  .lusion-card-flank--right {
+    right: calc(50% - 164px);
+    width: 132px;
   }
 
-  .rail-home-header {
-    padding-inline: 16px;
+  .lusion-card-hero {
+    width: 214px;
   }
 
-  .rail-ritual-stage {
-    padding: 22px 16px 22px;
-    border-radius: 18px;
-  }
-
-  .rail-ritual-art {
-    height: 230px;
+  .lusion-stage {
+    min-height: 410px;
   }
 
   .rail-stage-pet {
-    width: 90px;
-    height: 90px;
-    right: 0%;
-    bottom: 6px;
+    width: 62px;
+    height: 62px;
+    right: 10px;
+    top: 10px;
   }
 
-  .rail-diary-intro {
+  .lusion-spread-grid {
     gap: 8px;
   }
 
-  .rail-diary-intro .rail-diary-question {
-    font-size: 19px;
-  }
-
-  .rail-diary-art {
-    width: 76px;
-  }
-}
-
-@media (max-width: 360px) {
-  .rail-ritual-title {
-    font-size: 23px;
-  }
-
-  .rail-ritual-description {
-    font-size: 13px;
-  }
-
-  .rail-ritual-art {
-    height: 196px;
-  }
-
-  .rail-stage-pet {
-    width: 78px;
-    height: 78px;
-  }
-
-  .rail-mobile-nav {
-    left: 10px;
-    right: 10px;
-  }
-
-  .rail-diary-intro {
-    position: relative;
-  }
-
-  .rail-diary-intro-copy {
-    position: relative;
-    z-index: 1;
-    padding-right: 16px;
-  }
-
-  .rail-diary-art {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    opacity: 0.2;
-  }
-}
-
-@media (max-height: 700px) {
-  .rail-home-focus {
-    padding-top: 0;
-  }
-
-  .rail-ritual-art {
-    height: 186px;
-  }
-
-  .rail-ritual-stage {
-    padding-top: 18px;
-    padding-bottom: 18px;
-  }
-
-  .rail-ritual-meta {
-    margin-bottom: 8px;
+  .lusion-spread-tile {
+    padding: 12px 13px;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --rail-glass-bg: #faf7f2;
-    --rail-reading-bg: #fcf9f4;
+    --rail-glass-bg: #ffffff;
+    --rail-reading-bg: #ffffff;
     --rail-glass-filter: none;
   }
   .dark {
-    --rail-glass-bg: #121720;
-    --rail-reading-bg: #141922;
+    --rail-glass-bg: #10121d;
+    --rail-reading-bg: #10121d;
   }
 }
 
 @media (forced-colors: active) {
-  .rail-ritual-stage,
-  .rail-diary-intro,
-  .rail-sidebar,
-  .rail-mobile-nav {
+  .lusion-stage,
+  .lusion-pill-cta,
+  .lusion-drawer,
+  .rail-mobile-nav,
+  .rail-diary-intro {
     background: Canvas;
     color: CanvasText;
     border: 1px solid CanvasText;
+    box-shadow: none;
   }
-  .rail-ritual-meta,
-  .rail-ritual-description,
-  .rail-diary-intro .rail-diary-question,
-  .rail-diary-intro .rail-diary-eyebrow,
-  .rail-diary-intro .rail-diary-stats {
-    color: CanvasText;
-  }
+  .lusion-desktop-link.active,
   .rail-nav-item.active {
     outline: 2px solid Highlight;
     outline-offset: -3px;

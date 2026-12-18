@@ -1,11 +1,12 @@
-.collection-page { --collection-action:#d6b274; --collection-action-text:#12141a; }
-.dark .collection-page { --collection-action:#d6b274; --collection-action-text:#12141a; }
-.collection-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:28px; border:1px solid rgb(214 178 116 / 32%); border-radius:18px; background:radial-gradient(ellipse at 90% 0%, rgb(214 178 116 / 15%), transparent 56%), var(--app-stage-bg); color:#f4efe6; }
-.collection-intro .rail-muted { color:#b9b3a7; }
-.collection-progress-number { display:flex; gap:8px; align-items:baseline; margin:0 0 8px; font-family:var(--font-serif); font-size:40px; line-height:1.15; font-weight:600; font-variant-numeric:tabular-nums; color:#f7f2e8; }
-.collection-progress-number span { font-size:19px; color:#c9b084; }
-.collection-progress-number small { margin-left:8px; font-family:var(--font-sans); font-size:13px; color:#b9b3a7; font-weight:400; }
-.collection-page .collection-chat-button { background:linear-gradient(180deg,#ead1a0 0%,#c9a15d 100%); color:var(--collection-action-text); border:1px solid rgb(255 244 218 / 42%); font-weight:600; flex-shrink:0; }
+.collection-page { --collection-action:var(--lusion-cobalt); --collection-action-text:#ffffff; }
+.dark .collection-page { --collection-action:#4a60ff; --collection-action-text:#ffffff; }
+.collection-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:28px; border:1px solid var(--app-border); border-radius:26px; background:var(--lusion-ink); color:#f4f5fc; box-shadow:var(--lusion-card-shadow); }
+.dark .collection-intro { background:#111424; border-color:rgb(74 96 255 / 26%); }
+.collection-intro .rail-muted { color:rgb(238 240 251 / 72%); }
+.collection-progress-number { display:flex; gap:8px; align-items:baseline; margin:0 0 8px; font-size:40px; line-height:1.15; font-weight:700; font-variant-numeric:tabular-nums; color:#ffffff; letter-spacing:-0.03em; }
+.collection-progress-number span { font-size:19px; color:#8d9eff; }
+.collection-progress-number small { margin-left:8px; font-size:13px; color:rgb(238 240 251 / 72%); font-weight:500; }
+.collection-page .collection-chat-button { background:#1a2ffb; color:#ffffff; border:1px solid transparent; font-weight:600; flex-shrink:0; }
 .collection-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:16px 0 22px; }
 .collection-view-tabs { display:flex; gap:18px; }
 .collection-view-tabs button { min-height:44px; padding:6px 0; border-bottom:2px solid transparent; font-size:14px; color:var(--app-text-muted); }

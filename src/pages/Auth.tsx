@@ -1,6 +1,8 @@
 import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2, Mail, Moon, Sparkles, Sun, UserRound } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2, Mail, Moon, Sun, UserRound } from 'lucide-react';
+import { TAROT_CARDS, resolveTarotArtwork } from '../lib/tarotDeck';
+import LusionFieldCanvas from '../components/LusionFieldCanvas';
 import { beginAccountTransitionSafely, getStoredAccountSession, loginAccount, refreshAccountSession, registerAccount } from '../lib/accountClient';
 import { activateAccountWorkspace, logoutAccountWorkspace } from '../lib/accountWorkspace';
 import { createAuthSessionState, resolveAuthSessionVerification } from '../lib/authRecovery';
@@ -110,20 +112,25 @@ export default function Auth() {
   const switchMode = (nextMode: AuthMode) => { setMode(nextMode); setNotice(null); };
 
   return (
-    <main className="h-full overflow-y-auto bg-apple-bg px-5 pt-[calc(20px+var(--app-safe-top))] pb-[calc(20px+var(--app-safe-bottom))] font-sans text-apple-text sm:px-8">
-      <div className="mx-auto flex min-h-[calc(100dvh-40px)] w-full max-w-5xl flex-col">
+    <main className="relative h-full overflow-y-auto bg-apple-bg px-5 pt-[calc(20px+var(--app-safe-top))] pb-[calc(20px+var(--app-safe-bottom))] font-sans text-apple-text sm:px-8">
+      <LusionFieldCanvas />
+      <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-40px)] w-full max-w-5xl flex-col">
         <nav aria-label="账户导航" className="flex items-center justify-between gap-4">
-          <button type="button" onClick={() => navigate('/')} className="inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-sm text-apple-text-muted hover:bg-apple-surface-hover hover:text-apple-text"><ArrowLeft size={18} aria-hidden="true" />返回首页</button>
-          <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`切换至${theme === 'dark' ? '浅色' : '深色'}模式`} className="inline-flex size-12 items-center justify-center rounded-xl text-apple-text-muted hover:bg-apple-surface-hover">{theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}</button>
+          <button type="button" onClick={() => navigate('/')} className="lusion-menu-pill"><ArrowLeft size={16} aria-hidden="true" />返回首页</button>
+          <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`切换至${theme === 'dark' ? '浅色画廊' : '深色暗场'}`} className="lusion-icon-pill">{theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>
         </nav>
 
         <div className="grid flex-1 gap-8 py-8 sm:py-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
           <aside className="mx-auto w-full max-w-[440px] lg:max-w-none">
-            <div className="mb-5 flex items-center gap-3"><Sparkles size={25} className="text-apple-accent" aria-hidden="true" /><p className="font-serif text-3xl font-semibold">塔罗少女</p><span className="rail-muted">Tarot Girl</span></div>
-            <h1 className="text-balance font-serif text-3xl font-medium leading-[1.5] sm:text-4xl">每一段心情，<br className="hidden lg:block" />都可以有迹可循。</h1>
-            <p className="rail-body mt-4 max-w-sm text-pretty text-apple-text-muted">让牌迹、日记和那些细小的变化，留在属于你的账户里。</p>
-            <div className="mt-8 hidden w-64 overflow-hidden rounded-t-[130px] rounded-b-[14px] border border-[#d6b274]/35 bg-[#10131a] p-1.5 shadow-[0_20px_48px_rgba(12,14,20,0.2)] lg:block">
-              <img src="/detail-card-hero.webp" alt="" width="960" height="960" decoding="async" className="aspect-square w-full rounded-t-[124px] rounded-b-[10px] object-cover" />
+            <div className="mb-5 flex items-center gap-3">
+              <span className="lusion-brand-dot" aria-hidden="true" />
+              <p className="text-2xl font-bold tracking-[-0.02em]">塔罗少女</p>
+              <span className="font-mono text-xs tracking-[0.14em] text-apple-text-muted">TAROT GIRL</span>
+            </div>
+            <h1 className="text-balance text-3xl font-bold leading-[1.2] tracking-[-0.03em] sm:text-5xl">每一段心情，<br className="hidden lg:block" />都可以有迹可循。</h1>
+            <p className="rail-body mt-4 max-w-sm text-pretty text-apple-text-muted">让牌迹、日记和那些细小的变化，留在属于你的长期空间里。</p>
+            <div className="mt-8 hidden w-60 overflow-hidden rounded-[22px] border border-apple-border bg-[#cfccc6] shadow-[var(--lusion-card-shadow)] lg:block">
+              <img src={resolveTarotArtwork(TAROT_CARDS[0].image, 640)} alt="愚者塔罗雕塑牌" width="640" height="960" decoding="async" className="aspect-[2/3] w-full object-cover" />
             </div>
           </aside>
 

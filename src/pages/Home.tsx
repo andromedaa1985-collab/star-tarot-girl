@@ -1,12 +1,13 @@
 import { extractTarotPositions, getCardPositions, tarotImageRotation, isDailyFortuneQuestion, getTodaysDailyReading, drawWithTarotOrientation } from '../lib/tarotPresentation';
 import { autoSyncAccountArchive } from '../components/AccountAutoSync';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import TarotAtmosphere from '../components/TarotDeckArtwork';
+import LusionCardStage from '../components/LusionCardStage';
 import TarotCardMessage from '../components/TarotCardMessage';
 import { TAROT_CARDS, TAROT_CARD_BACK, TAROT_CARD_INDEX_BY_IMAGE, resolveTarotArtwork } from '../lib/tarotDeck';
 import { createPortal } from 'react-dom';
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   BookOpen,
   CalendarCheck,
@@ -103,6 +104,13 @@ const SPREADS = [
   { name: '爱情十字', prompt: '用爱情十字牌阵看看这段关系' },
   { name: '事业岔路', prompt: '用事业岔路牌阵帮我判断选择' },
 ];
+
+const LUSION_SPREAD_OPTIONS = [
+  { code: '01', label: '今日运势单牌', cardsLabel: '1 CARD', prompt: '今日运势', ctaLabel: '抽一张今日牌' },
+  { code: '02', label: '圣三角时间流', cardsLabel: '3 CARDS', prompt: '用圣三角牌阵看过去、现在和未来', ctaLabel: '展开圣三角牌阵' },
+  { code: '03', label: '爱情十字关系阵', cardsLabel: '5 CARDS', prompt: '用爱情十字牌阵看看这段关系', ctaLabel: '展开爱情十字阵' },
+  { code: '04', label: '事业岔路抉择阵', cardsLabel: '5 CARDS', prompt: '用事业岔路牌阵帮我判断选择', ctaLabel: '展开事业岔路阵' },
+] as const;
 
 type CompanionOutfit = {
   id: CompanionOutfitId;
@@ -1433,6 +1441,7 @@ export default function Home() {
   conversationOpenRef.current = conversationOpen;
   const homeToolsRef = useRef<HTMLDetailsElement>(null);
   const [questionInputOpen, setQuestionInputOpen] = useState(false);
+  const [selectedSpreadIdx, setSelectedSpreadIdx] = useState(0);
   const [isInternetMode, setIsInternetMode] = useState(false);
   const [showDailyPanel, setShowDailyPanel] = useState(false);
   const [showReadingLog, setShowReadingLog] = useState(false);
@@ -2826,7 +2835,7 @@ export default function Home() {
           onClick={() => handleSend()}
           disabled={!inputText.trim() || isThinking}
           aria-label="发送"
-          className="absolute right-1 flex h-11 w-11 items-center justify-center rounded-xl bg-[#17130f] text-[#f4cf83] shadow-[0_10px_20px_rgba(55,35,12,0.18)] transition-transform active:scale-95 disabled:opacity-35 dark:bg-[#f4cf83] dark:text-[#17130f]"
+          className="absolute right-1 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lusion-cobalt)] text-white shadow-[0_10px_24px_-8px_rgba(26,47,251,0.55)] transition-transform active:scale-95 disabled:opacity-35"
         >
           <Send size={16} className="ml-0.5" />
         </button>
@@ -2891,17 +2900,17 @@ export default function Home() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.standard, ease: MOTION_EASE }}
-            className="fixed inset-x-4 bottom-[calc(var(--rail-nav-height)+var(--app-safe-bottom)+140px)] z-[70] mx-auto w-auto max-w-[360px] rounded-[28px] border border-[#eadcc8]/80 bg-[#fff8ee]/98 p-3 shadow-[0_18px_56px_rgba(84,55,24,0.16),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#111522]/98 dark:shadow-[0_20px_58px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.08)]"
+            className="fixed inset-x-4 bottom-[calc(var(--rail-nav-height)+var(--app-safe-bottom)+120px)] z-[70] mx-auto w-auto max-w-[380px] rounded-[26px] border border-apple-border bg-apple-surface/95 p-4 shadow-[var(--lusion-card-shadow)] backdrop-blur-2xl"
           >
-            <div className="mb-2 flex items-center justify-between gap-3 px-1">
+            <div className="mb-3 flex items-center justify-between gap-3 border-b border-apple-border pb-2.5 px-1">
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#8f5e1b] dark:text-[#f4cf83]">塔罗少女桌宠</div>
-                <div className="mt-0.5 truncate text-xs text-apple-text-muted">点我就能去常用入口</div>
+                <div className="font-mono text-xs font-bold tracking-[0.14em] text-[var(--lusion-cobalt)]">COMPANION // 塔罗少女</div>
+                <div className="mt-0.5 truncate text-xs text-apple-text-muted">点击前往常用快捷入口</div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPetMenu(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-apple-surface-hover text-apple-text-muted transition-transform active:scale-95"
+                className="lusion-circle-btn h-8 w-8 shrink-0"
                 aria-label="关闭桌宠菜单"
               >
                 <X size={15} />
@@ -2912,11 +2921,11 @@ export default function Home() {
               <button
                 type="button"
                 onClick={openDailyTasksFromChat}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-[#f4cf83]/20 px-2 text-center text-[#8f5e1b] transition-transform active:scale-[0.98] dark:bg-[#f4cf83]/12 dark:text-[#f4cf83]"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-[var(--lusion-cobalt-soft)] px-2 text-center text-[var(--lusion-cobalt)] transition-transform active:scale-[0.98]"
               >
-                <CalendarCheck size={18} />
-                <span className="text-xs font-black">任务</span>
-                <span className="text-xs text-[#7b6c5a] dark:text-white/46">{missionCount}/3</span>
+                <CalendarCheck size={17} />
+                <span className="text-xs font-bold">任务</span>
+                <span className="font-mono text-[11px] opacity-80">{missionCount}/3</span>
               </button>
 
               <button
@@ -2925,11 +2934,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   setShowReadingLog(true);
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <BookOpen size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">牌迹</span>
-                <span className="text-xs text-apple-text-muted">{tarotReadings.length} 条</span>
+                <BookOpen size={17} />
+                <span className="text-xs font-bold">牌迹</span>
+                <span className="font-mono text-[11px] text-apple-text-muted">{tarotReadings.length} 条</span>
               </button>
 
               <button
@@ -2938,11 +2947,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   setShowWardrobe(true);
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <Shirt size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">衣柜</span>
-                <span className="text-xs text-apple-text-muted">换装</span>
+                <Shirt size={17} />
+                <span className="text-xs font-bold">衣柜</span>
+                <span className="text-[11px] text-apple-text-muted">换装</span>
               </button>
 
               <button
@@ -2951,11 +2960,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   navigate('/app/profile');
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <User size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">我的</span>
-                <span className="text-xs text-apple-text-muted">账户</span>
+                <User size={17} />
+                <span className="text-xs font-bold">我的</span>
+                <span className="text-[11px] text-apple-text-muted">账户</span>
               </button>
 
               <button
@@ -2964,11 +2973,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   navigate('/app/bazi');
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <History size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">八字</span>
-                <span className="text-xs text-apple-text-muted">档案</span>
+                <History size={17} />
+                <span className="text-xs font-bold">八字</span>
+                <span className="text-[11px] text-apple-text-muted">档案</span>
               </button>
 
               <button
@@ -2977,11 +2986,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   navigate('/app/diary');
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <BookOpen size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">日记</span>
-                <span className="text-xs text-apple-text-muted">心情</span>
+                <BookOpen size={17} />
+                <span className="text-xs font-bold">日记</span>
+                <span className="text-[11px] text-apple-text-muted">心情</span>
               </button>
 
               <button
@@ -2990,11 +2999,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   navigate('/app/guardian');
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <Moon size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">守护</span>
-                <span className="text-xs text-apple-text-muted">回访</span>
+                <Moon size={17} />
+                <span className="text-xs font-bold">守护</span>
+                <span className="text-[11px] text-apple-text-muted">回访</span>
               </button>
 
               <button
@@ -3003,11 +3012,11 @@ export default function Home() {
                   setShowPetMenu(false);
                   navigate('/app/simulator');
                 }}
-                className="flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[20px] bg-apple-surface-hover px-2 text-center text-[#7b6c5a] transition-transform active:scale-[0.98] dark:text-white/62"
+                className="flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[16px] bg-apple-bg px-2 text-center text-apple-text transition-colors hover:bg-apple-surface-hover"
               >
-                <Globe size={18} />
-                <span className="text-xs font-black text-[#8f5e1b] dark:text-[#f4cf83]">沙盘</span>
-                <span className="text-xs text-apple-text-muted">选择</span>
+                <Globe size={17} />
+                <span className="text-xs font-bold">沙盘</span>
+                <span className="text-[11px] text-apple-text-muted">选择</span>
               </button>
             </div>
           </motion.div>
@@ -3031,63 +3040,174 @@ export default function Home() {
     );
   };
 
+  const activeSpread = LUSION_SPREAD_OPTIONS[selectedSpreadIdx] ?? LUSION_SPREAD_OPTIONS[0];
+  const todayLabel = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
+
   return (
     <div className={clsx('rail-home relative h-full overflow-hidden text-apple-text', conversationOpen && 'rail-home--conversation')}>
       <header className="rail-home-header">
         {conversationOpen ? (
-          <button type="button" className="min-h-11 rounded-xl px-2 text-sm text-apple-text-muted hover:bg-apple-surface-hover" onClick={() => { setConversationOpen(false); setFollowUpReadingId(null); setShowComposerTools(false); setShowPetMenu(false); scrollRef.current?.scrollTo({ top: 0 }); }}>‹ 返回今日</button>
-        ) : <span className="rail-home-label"><Sparkles size={15} aria-hidden="true" />今日塔罗</span>}
-        <button type="button" onClick={() => setShowReadingLog(true)} className="rail-history-button flex min-h-11 items-center gap-2 px-4 text-sm text-apple-text-muted hover:bg-apple-surface-hover"><History size={17} aria-hidden="true" />牌迹</button>
+          <button
+            type="button"
+            onClick={() => {
+              setConversationOpen(false);
+              setFollowUpReadingId(null);
+              setShowComposerTools(false);
+              setShowPetMenu(false);
+              scrollRef.current?.scrollTo({ top: 0 });
+            }}
+          >
+            ‹ 返回今日空间
+          </button>
+        ) : (
+          <span className="rail-home-label">
+            <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
+            <span>{todayLabel} · 能量 {testerActive ? '∞' : energy}</span>
+          </span>
+        )}
+        <button type="button" onClick={() => setShowReadingLog(true)} className="rail-history-button">
+          <History size={15} aria-hidden="true" />
+          <span>牌迹 · {tarotReadings.length}</span>
+        </button>
       </header>
 
-      <div ref={scrollRef} onScroll={handleScroll} className={clsx('rail-home-scroll relative z-10 h-full overflow-x-hidden overflow-y-auto px-5 pt-[88px] sm:px-8', conversationOpen ? 'pb-[calc(var(--rail-nav-height)+var(--app-safe-bottom)+180px)]' : 'pb-[calc(var(--rail-nav-height)+var(--app-safe-bottom)+32px)]')}>
-        <div className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col gap-5">
+      <div ref={scrollRef} onScroll={handleScroll} className="rail-home-scroll relative z-10">
+        <div className="lusion-home-wrap min-w-0">
           {rewardNotice && <p role="status" className="rail-panel p-3 text-sm">{rewardNotice}</p>}
+
           {!conversationOpen && (
-            <motion.div className="rail-home-focus"
-              initial={reducedMotion ? false : { opacity: 0.65, x: routeDirection * 16 }}
-              animate={{ opacity: 1, x: 0 }}
+            <motion.section
+              aria-label="今日三维塔罗互动舞台"
+              className="lusion-home-grid"
+              initial={reducedMotion ? false : { opacity: 0.72, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.standard, ease: MOTION_EASE }}
             >
-              <div className="rail-ritual-stage">
-                <h1 className="rail-ritual-title font-serif">今天，从一张牌开始</h1>
-                <p className="rail-ritual-description">
-                  {new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })} · 留一点时间，听听自己的心事。
+              {/* Left Kinetic Control Column */}
+              <div className="lusion-home-copy">
+                <div className="lusion-eyebrow-pill">
+                  <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
+                  <span>DAILY ORACLE · MECHA-V1 STUDIO</span>
+                </div>
+
+                <h1 className="lusion-hero-title">
+                  今天，<br />从<span className="text-[var(--lusion-cobalt)]">一张牌</span>开始
+                </h1>
+
+                <p className="lusion-hero-sub">
+                  留一点安静时间，听听自己的心事。选择下方牌阵或直接提问，轻划右侧三维牌面可即时预览雕塑大阿卡纳。
                 </p>
-                <div data-pet-stage className="rail-ritual-art">
-                  <TarotAtmosphere />
-                  {companionPet(clsx('absolute z-30', petStageClass))}
+
+                <div className="lusion-spread-grid" role="radiogroup" aria-label="选择塔罗牌阵">
+                  {LUSION_SPREAD_OPTIONS.map((option, index) => {
+                    const active = selectedSpreadIdx === index;
+                    return (
+                      <button
+                        key={option.code}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        data-active={active}
+                        disabled={isThinking}
+                        onClick={() => setSelectedSpreadIdx(index)}
+                        className="lusion-spread-tile"
+                      >
+                        <span className="lusion-spread-tile-top">
+                          <span>{option.code}</span>
+                          <span>{option.cardsLabel}</span>
+                        </span>
+                        <span className="lusion-spread-tile-name">{option.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="rail-ritual-actions">
-                  <button type="button" className="rail-button rail-draw-button w-full" onClick={() => { setFollowUpReadingId(null); handleSend('今日运势', { mode: 'draw' }); }} disabled={isThinking}>
-                    <Sparkles size={18} aria-hidden="true" />{isThinking ? '正在解读…' : '抽一张今日牌'}
+
+                <div className="flex flex-col gap-3 pt-1">
+                  <button
+                    type="button"
+                    className="lusion-pill-cta w-full"
+                    onClick={() => {
+                      setFollowUpReadingId(null);
+                      handleSend(activeSpread.prompt, { mode: 'draw' });
+                    }}
+                    disabled={isThinking}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <span className="lusion-pill-cta-dot" aria-hidden="true" />
+                      <span>{isThinking ? '正在翻牌解读…' : activeSpread.ctaLabel}</span>
+                    </span>
+                    <span className="lusion-pill-cta-arrow" aria-hidden="true">
+                      <ArrowRight size={16} />
+                    </span>
                   </button>
-                  {visibleMessages.length > 0 && <button type="button" className="rail-ritual-resume" onClick={() => { setConversationOpen(true); window.requestAnimationFrame(() => scrollConversationToBottom('auto')); }}>继续上次解读 →</button>}
+
+                  <div className="flex flex-wrap items-center gap-4 px-1">
+                    <button
+                      type="button"
+                      className="inline-flex min-h-10 items-center text-sm font-medium text-apple-text-muted transition-colors hover:text-[var(--lusion-cobalt)]"
+                      onClick={() => {
+                        setQuestionInputOpen((open) => !open);
+                        window.requestAnimationFrame(() => inputRef.current?.focus());
+                      }}
+                    >
+                      {questionInputOpen ? '收起自由提问' : '有件具体的事想问问 →'}
+                    </button>
+
+                    {visibleMessages.length > 0 && (
+                      <button
+                        type="button"
+                        className="inline-flex min-h-10 items-center text-sm font-medium text-apple-text-muted transition-colors hover:text-[var(--lusion-cobalt)]"
+                        onClick={() => {
+                          setConversationOpen(true);
+                          window.requestAnimationFrame(() => scrollConversationToBottom('auto'));
+                        }}
+                      >
+                        继续上次解读 →
+                      </button>
+                    )}
+                  </div>
+
+                  {(questionInputOpen || Boolean(inputText) || Boolean(followUpReading)) && (
+                    <motion.div
+                      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.standard, ease: MOTION_EASE }}
+                    >
+                      <label htmlFor="home-question" className="mb-2 block font-mono text-[11px] tracking-[0.14em] text-apple-text-muted">
+                        ASK ANYTHING // 写下你此刻想问的事
+                      </label>
+                      {composerSuggestions}
+                      {composer}
+                    </motion.div>
+                  )}
                 </div>
               </div>
-              <div className="rail-question-entry mx-auto mt-5 w-full max-w-[520px]">
-                {!questionInputOpen && !inputText && !followUpReading ? (
-                  <button type="button" className="mx-auto block min-h-11 rounded-xl px-4 text-sm text-apple-text-muted hover:bg-apple-surface-hover" onClick={() => { setQuestionInputOpen(true); window.requestAnimationFrame(() => inputRef.current?.focus()); }}>有件事想问问 →</button>
-                ) : (
-                  <motion.div initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.standard, ease: MOTION_EASE }}>
-                    <label htmlFor="home-question" className="mb-2 block text-sm text-apple-text-muted">你想问什么？</label>
-                    {composerSuggestions}{composer}
-                  </motion.div>
-                )}
+
+              {/* Right 3D Sculptural Interactive Card Stage */}
+              <div data-pet-stage className="lusion-stage-wrap">
+                <LusionCardStage
+                  compact
+                  captionNote={todayReading ? `今日已抽：${todayReading.cards}` : undefined}
+                />
+                {companionPet(clsx(petStageClass))}
               </div>
-            </motion.div>
+            </motion.section>
           )}
 
           {!conversationOpen && (
             <details ref={homeToolsRef} className="rail-home-tools" open={showDailyPanel} onToggle={event => setShowDailyPanel(event.currentTarget.open)}>
-              <summary className="cursor-pointer py-4 text-center text-[13px] text-apple-text-muted">签到与更多</summary>
-              <div className="space-y-6 border-t border-apple-border py-5">
+              <summary className="cursor-pointer text-center">签到、任务与更多</summary>
+              <div className="mt-4 space-y-6 border-t border-apple-border pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button type="button" onClick={() => openUpgradePrompt('energy')} className="min-h-11 rounded-xl px-2 text-sm text-apple-text-muted">能量 {testerActive ? '∞' : energy} · 查看权益</button>
-                  <button type="button" onClick={handleDailyCheckIn} disabled={hasCheckedInToday} className="rail-button-secondary">{hasCheckedInToday ? '今日已签到' : '签到领能量'}</button>
+                  <button type="button" onClick={() => openUpgradePrompt('energy')} className="min-h-11 px-2 text-sm text-apple-text-muted hover:text-[var(--lusion-cobalt)]">
+                    能量 {testerActive ? '∞' : energy} · 查看权益
+                  </button>
+                  <button type="button" onClick={handleDailyCheckIn} disabled={hasCheckedInToday} className="rail-button-secondary">
+                    {hasCheckedInToday ? '今日已签到' : '签到领能量'}
+                  </button>
                 </div>
                 <div>
-                  <h2 className="mb-3 text-sm font-medium">今日任务 · {missionCount}/3</h2>
+                  <h2 className="mb-3 font-mono text-xs tracking-[0.14em] text-apple-text-muted">今日任务 · {missionCount}/3</h2>
                   <div className="grid grid-cols-3 gap-2">
                     <DailyMission icon={<Sparkles size={14} />} done={askedToday} title="问一件事" onClick={() => handleDailyMissionShortcut('ask')} />
                     <DailyMission icon={<Gift size={14} />} done={wroteDiaryToday} title="写心情" onClick={() => handleDailyMissionShortcut('diary')} />
@@ -3099,23 +3219,23 @@ export default function Home() {
                   </div>
                 </div>
                 <details>
-                  <summary className="cursor-pointer py-2 text-sm font-medium">选择牌阵与提问灵感</summary>
+                  <summary className="cursor-pointer py-2 text-sm font-semibold">快捷提问灵感</summary>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {SPREADS.map(spread => <button type="button" key={spread.name} onClick={() => handleSend(spread.prompt, { mode: 'draw' })} disabled={isThinking} className="rail-button-secondary">{spread.name}</button>)}
-                    {QUICK_PROMPTS.filter(item => item.prompt !== '今日运势').map(item => <button type="button" key={item.label} onClick={() => { setInputText(item.prompt); setQuestionInputOpen(true); window.requestAnimationFrame(() => inputRef.current?.focus()); }} className="min-h-11 rounded-xl px-3 text-sm text-apple-text-muted hover:bg-apple-surface-hover">{item.label}</button>)}
+                    {QUICK_PROMPTS.filter(item => item.prompt !== '今日运势').map(item => <button type="button" key={item.label} onClick={() => { setInputText(item.prompt); setQuestionInputOpen(true); window.requestAnimationFrame(() => inputRef.current?.focus()); }} className="min-h-11 rounded-full border border-apple-border px-4 text-sm text-apple-text-muted hover:border-[var(--lusion-cobalt)] hover:text-apple-text">{item.label}</button>)}
                   </div>
                 </details>
                 {memoryRecall.contextLines.length > 0 && <details>
-                  <summary className="cursor-pointer py-2 text-sm font-medium">回看最近的线索</summary>
+                  <summary className="cursor-pointer py-2 text-sm font-semibold">回看最近的线索</summary>
                   <div className="mt-2 space-y-3">
-                    {visibleMemoryInsights.map(insight => <p key={insight.label} className="text-sm leading-7 text-apple-text-muted"><span className="mr-2 text-apple-text">{insight.label}</span>{insight.text}</p>)}
+                    {visibleMemoryInsights.map(insight => <p key={insight.label} className="text-sm leading-7 text-apple-text-muted"><span className="mr-2 font-semibold text-apple-text">{insight.label}</span>{insight.text}</p>)}
                     <button type="button" onClick={handleMemoryRecallAction} disabled={isThinking} className="rail-button-secondary">{memoryRecall.cta}</button>
                     {weeklyReviewReady && <button type="button" onClick={() => setShowReadingLog(true)} className="rail-button-secondary">查看 7 日复盘</button>}
                   </div>
                 </details>}
                 <div className="flex flex-wrap gap-3 border-t border-apple-border pt-4">
-                  <button type="button" onClick={() => setShowWardrobe(true)} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-apple-text-muted hover:bg-apple-surface-hover"><Shirt size={17} aria-hidden="true" />角色衣柜</button>
-                  <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-apple-text-muted hover:bg-apple-surface-hover">{theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}{theme === 'dark' ? '浅色模式' : '深色模式'}</button>
+                  <button type="button" onClick={() => setShowWardrobe(true)} className="rail-button-secondary"><Shirt size={16} aria-hidden="true" />角色衣柜</button>
+                  <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="rail-button-secondary">{theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}{theme === 'dark' ? '浅色画廊' : '深色暗场'}</button>
                 </div>
               </div>
             </details>
@@ -3473,10 +3593,10 @@ function DailyMission({
       type="button"
       onClick={onClick}
       className={clsx(
-        'flex min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-xs font-bold transition-transform active:scale-[0.98]',
+        'flex min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2.5 text-xs font-bold transition-colors',
         done
-          ? 'border-[#F4CF83]/28 bg-[#F4CF83]/15 text-[#B97B28] dark:text-[#F4CF83]'
-          : 'border-apple-border bg-apple-surface text-apple-text-muted hover:text-apple-text',
+          ? 'border-[var(--lusion-cobalt)] bg-[var(--lusion-cobalt)] text-white'
+          : 'border-apple-border bg-apple-bg text-apple-text-muted hover:border-[var(--lusion-cobalt)] hover:text-apple-text',
       )}
     >
       {icon}
