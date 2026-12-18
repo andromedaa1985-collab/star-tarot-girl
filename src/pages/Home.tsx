@@ -1,10 +1,11 @@
-import { extractTarotPositions, getCardPositions, tarotImageRotation, isDailyFortuneQuestion, getTodaysDailyReading, drawWithTarotOrientation } from '../lib/tarotPresentation';
+import { extractTarotPositions, getCardPositions, tarotImageRotation, isDailyFortuneQuestion, getTodaysDailyReading } from '../lib/tarotPresentation';
 import { autoSyncAccountArchive } from '../components/AccountAutoSync';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import LusionRollingText from '../components/LusionRollingText';
 import { useLusionStage } from '../components/LusionStageContext';
 import { LUSION_ROMAN_NUMERALS, LUSION_SHOWCASE_INDICES } from '../components/LusionWebGLStage';
 import TarotCardMessage from '../components/TarotCardMessage';
+import TarotShareStudio from '../components/TarotShareStudio';
 import { TAROT_CARDS, TAROT_CARD_BACK, TAROT_CARD_INDEX_BY_IMAGE, resolveTarotArtwork } from '../lib/tarotDeck';
 import { createPortal } from 'react-dom';
 import {
@@ -27,6 +28,7 @@ import {
   Moon,
   Rotate3d,
   Send,
+  Share2,
   Shirt,
   Sparkles,
   Sun,
@@ -71,7 +73,6 @@ import { DEEPSEEK_MAX_TOKENS, DEEPSEEK_TAROT_DEEP_MODEL, DEEPSEEK_TAROT_FAST_MOD
 import { SERVICE_FALLBACK, withFallbackNotice } from '../lib/serviceFeedback';
 import { createGenerationTrace } from '../lib/generationTrace';
 import { apiFetch } from '../lib/apiClient';
-import { shareImageWithNativeSheet } from '../lib/nativeShare';
 import { authHeaders, getStoredAccountSession, isAccountTransitioning, isCurrentAccountSession, isInvalidAccountSessionResponse } from '../lib/accountClient';
 import { applyEntitlementSnapshot, claimEnergyReward, startPlusTrialOnServer, type EntitlementSnapshot } from '../lib/entitlementClient';
 import { drawTarotCardIndices, drawTarotPositions, type TarotPosition } from '../lib/tarotRandom';
@@ -1462,6 +1463,11 @@ export default function Home() {
   }, [conversationOpen, setStageConversationOpen]);
   const [showDailyPanel, setShowDailyPanel] = useState(false);
   const [showReadingLog, setShowReadingLog] = useState(false);
+  const [shareStudioTarget, setShareStudioTarget] = useState<{
+    reading: TarotReading;
+    hook: ReadingShareHook;
+    serialNumber: number;
+  } | null>(null);
   const [showWardrobe, setShowWardrobe] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showComposerTools, setShowComposerTools] = useState(false);
@@ -2424,364 +2430,16 @@ export default function Home() {
     return deepSummary ? { ...reading, summary: deepSummary } : reading;
   };
 
-  const handleShareReadingCard = async (reading: TarotReading) => {
+  const handleShareReadingCard = (reading: TarotReading) => {
     const shareReading = getShareReading(reading);
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 10;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
     const shareHook = getReadingShareHook(shareReading);
-
-    ctx.font = '800 38px sans-serif';
-    const questionLines = getCanvasTextLines(ctx, shareReading.question || '一次没有命名的问题', 488);
-    ctx.font = '800 30px sans-serif';
-    const cardLines = getCanvasTextLines(ctx, shareReading.cards || '未记录牌面', 488);
-    ctx.font = '500 30px sans-serif';
-    const summaryLines = getCanvasTextLines(ctx, shareReading.summary || '这次牌面已经留在档案里。', 896);
-    const sideTextBottom = 318 + questionLines.length * 52 + 56 + cardLines.length * 44;
-    const summaryTop = Math.max(880, sideTextBottom + 80);
-    const canvasHeight = Math.max(1440, summaryTop + summaryLines.length * 52 + 190);
-
-    canvas.height = canvasHeight;
-
-    const bg = ctx.createLinearGradient(0, 0, 1080, canvasHeight);
-    bg.addColorStop(0, '#0b1020');
-    bg.addColorStop(1, '#070912');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1080, canvasHeight);
-
-    ctx.fillStyle = 'rgba(244,207,131,0.14)';
-    ctx.beginPath();
-    ctx.arc(860, 210, 260, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#F4CF83';
-    ctx.font = '800 46px sans-serif';
-    ctx.fillText('塔罗少女牌迹', 92, 120);
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '600 30px sans-serif';
-    ctx.fillText(new Date(shareReading.date).toLocaleDateString('zh-CN'), 92, 168);
-
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    const loaded = await new Promise<boolean>((resolve) => {
-      image.onload = () => resolve(true);
-      image.onerror = () => resolve(false);
-      image.src = resolveTarotArtwork(shareReading.cardImage);
+    const idx = tarotReadings.findIndex((item) => item.id === reading.id);
+    const serialNumber = idx >= 0 ? tarotReadings.length - idx : Math.max(1, tarotReadings.length);
+    setShareStudioTarget({
+      reading: shareReading,
+      hook: shareHook,
+      serialNumber,
     });
-
-    if (loaded) drawWithTarotOrientation(ctx, getCardPositions(shareReading)[0], 92, 230, 360, 560, () => ctx.drawImage(image, 92, 230, 360, 560));
-    ctx.fillStyle = '#F4CF83';
-    ctx.font = '800 24px sans-serif';
-    ctx.fillText('提问', 500, 268);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 38px sans-serif';
-    const questionBottom = drawCanvasLines(ctx, questionLines, 500, 318, 52);
-    ctx.fillStyle = '#F4CF83';
-    ctx.font = '800 24px sans-serif';
-    ctx.fillText('牌面', 500, questionBottom + 34);
-    ctx.fillStyle = '#F4CF83';
-    ctx.font = '800 30px sans-serif';
-    drawCanvasLines(ctx, cardLines, 500, questionBottom + 82, 44);
-    ctx.fillStyle = '#F4CF83';
-    ctx.font = '800 28px sans-serif';
-    ctx.fillText('塔罗少女解读', 92, summaryTop - 44);
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.font = '500 30px sans-serif';
-    drawCanvasLines(ctx, summaryLines, 92, summaryTop, 52);
-
-    ctx.fillStyle = 'rgba(244,207,131,0.58)';
-    ctx.font = '600 24px sans-serif';
-    ctx.fillText('塔罗少女 Tarot Girl · 每一次牌迹都值得完整留下', 92, canvasHeight - 76);
-
-    try {
-      const cardX = 86;
-      const cardWidth = 344;
-      const cardHeight = 536;
-      const sideX = 486;
-      const sideWidth = 506;
-      const contentWidth = 908;
-
-      ctx.font = '900 58px sans-serif';
-      const posterHeadlineLines = getCanvasTextLines(ctx, shareHook.headline, 890).slice(0, 2);
-      ctx.font = '600 25px sans-serif';
-      const posterSubtitleLines = getCanvasTextLines(ctx, shareHook.subtitle, 890).slice(0, 2);
-      const headerBottom = 314 + posterHeadlineLines.length * 66 + posterSubtitleLines.length * 34;
-      const cardY = Math.max(430, headerBottom + 34);
-
-      ctx.font = '800 38px sans-serif';
-      const posterQuestionLines = getCanvasTextLines(ctx, shareReading.question || '一次没有命名的问题', sideWidth);
-      ctx.font = '800 30px sans-serif';
-      const posterCardLines = getCanvasTextLines(ctx, shareReading.cards || '未记录牌面', sideWidth);
-      ctx.font = '500 30px sans-serif';
-      const posterSummaryLines = getCanvasTextLines(ctx, shareReading.summary || '这次牌面已经留在档案里。', contentWidth);
-      const posterSideBottom = cardY + 96 + posterQuestionLines.length * 52 + 70 + posterCardLines.length * 44;
-      const posterSummaryTop = Math.max(cardY + cardHeight + 112, posterSideBottom + 90);
-      const posterHeight = Math.max(1480, posterSummaryTop + posterSummaryLines.length * 52 + 220);
-      canvas.height = posterHeight;
-
-      const drawRoundRect = (
-        x: number,
-        y: number,
-        width: number,
-        height: number,
-        radius: number,
-        fillStyle?: string | CanvasGradient,
-        strokeStyle?: string,
-        lineWidth = 1,
-      ) => {
-        const r = Math.min(radius, width / 2, height / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + width - r, y);
-        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-        ctx.lineTo(x + width, y + height - r);
-        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-        ctx.lineTo(x + r, y + height);
-        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        if (fillStyle) {
-          ctx.fillStyle = fillStyle;
-          ctx.fill();
-        }
-        if (strokeStyle) {
-          ctx.strokeStyle = strokeStyle;
-          ctx.lineWidth = lineWidth;
-          ctx.stroke();
-        }
-      };
-
-      const clipRoundRect = (x: number, y: number, width: number, height: number, radius: number) => {
-        const r = Math.min(radius, width / 2, height / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + width - r, y);
-        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-        ctx.lineTo(x + width, y + height - r);
-        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-        ctx.lineTo(x + r, y + height);
-        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        ctx.clip();
-      };
-
-      const drawImageCover = (targetImage: HTMLImageElement, x: number, y: number, width: number, height: number) => {
-        const imageRatio = targetImage.naturalWidth / targetImage.naturalHeight;
-        const boxRatio = width / height;
-        let sourceX = 0;
-        let sourceY = 0;
-        let sourceWidth = targetImage.naturalWidth;
-        let sourceHeight = targetImage.naturalHeight;
-        if (imageRatio > boxRatio) {
-          sourceWidth = targetImage.naturalHeight * boxRatio;
-          sourceX = (targetImage.naturalWidth - sourceWidth) / 2;
-        } else {
-          sourceHeight = targetImage.naturalWidth / boxRatio;
-          sourceY = (targetImage.naturalHeight - sourceHeight) / 2;
-        }
-        ctx.drawImage(targetImage, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
-      };
-
-      const bg = ctx.createLinearGradient(0, 0, 0, posterHeight);
-      bg.addColorStop(0, '#111626');
-      bg.addColorStop(0.46, '#090d18');
-      bg.addColorStop(1, '#050711');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1080, posterHeight);
-
-      const dawnGlow = ctx.createRadialGradient(230, 160, 20, 230, 160, 620);
-      dawnGlow.addColorStop(0, 'rgba(244,207,131,0.24)');
-      dawnGlow.addColorStop(0.36, 'rgba(244,207,131,0.08)');
-      dawnGlow.addColorStop(1, 'rgba(244,207,131,0)');
-      ctx.fillStyle = dawnGlow;
-      ctx.fillRect(0, 0, 1080, posterHeight);
-
-      const railGlow = ctx.createRadialGradient(900, 310, 10, 900, 310, 560);
-      railGlow.addColorStop(0, 'rgba(124,156,255,0.20)');
-      railGlow.addColorStop(0.42, 'rgba(124,156,255,0.07)');
-      railGlow.addColorStop(1, 'rgba(124,156,255,0)');
-      ctx.fillStyle = railGlow;
-      ctx.fillRect(0, 0, 1080, posterHeight);
-
-      ctx.strokeStyle = 'rgba(244,207,131,0.045)';
-      ctx.lineWidth = 1;
-      for (let y = 58; y < posterHeight; y += 78) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(1080, y);
-        ctx.stroke();
-      }
-      for (let x = 54; x < 1080; x += 78) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, posterHeight);
-        ctx.stroke();
-      }
-
-      let seed = Array.from(`${shareReading.id || shareReading.date || shareReading.question}`).reduce(
-        (value, char) => (value * 31 + char.charCodeAt(0)) >>> 0,
-        131,
-      );
-      const random = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-      };
-      for (let index = 0; index < 150; index += 1) {
-        const x = random() * 1080;
-        const y = random() * posterHeight;
-        const radius = random() > 0.82 ? 1.6 : 0.8;
-        ctx.fillStyle = `rgba(255,248,224,${0.16 + random() * 0.34})`;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.save();
-      ctx.translate(805, 238);
-      ctx.rotate(-0.28);
-      ctx.strokeStyle = 'rgba(244,207,131,0.18)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 348, 92, 0, 0.1, Math.PI * 1.62);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(124,156,255,0.14)';
-      ctx.beginPath();
-      ctx.ellipse(-12, 8, 286, 66, 0, Math.PI * 0.68, Math.PI * 2.08);
-      ctx.stroke();
-      ctx.restore();
-
-      const posterPanel = ctx.createLinearGradient(54, 200, 1026, posterHeight - 110);
-      posterPanel.addColorStop(0, 'rgba(255,250,236,0.070)');
-      posterPanel.addColorStop(1, 'rgba(255,250,236,0.026)');
-      drawRoundRect(54, 206, 972, posterHeight - 336, 44, posterPanel, 'rgba(244,207,131,0.12)', 1.5);
-
-      ctx.fillStyle = '#F4CF83';
-      ctx.font = '800 48px sans-serif';
-      ctx.fillText('塔罗少女牌迹', 86, 122);
-      ctx.fillStyle = 'rgba(255,255,255,0.70)';
-      ctx.font = '600 28px sans-serif';
-      ctx.fillText(new Date(shareReading.date).toLocaleDateString('zh-CN'), 86, 168);
-      ctx.fillStyle = 'rgba(244,207,131,0.36)';
-      ctx.fillRect(86, 195, 116, 3);
-
-      const stateText = `今日状态 · ${shareHook.state}`;
-      ctx.font = '800 24px sans-serif';
-      const stateWidth = Math.min(560, ctx.measureText(stateText).width + 56);
-      const stateGradient = ctx.createLinearGradient(86, 222, 86 + stateWidth, 274);
-      stateGradient.addColorStop(0, 'rgba(244,207,131,0.95)');
-      stateGradient.addColorStop(1, 'rgba(124,156,255,0.58)');
-      drawRoundRect(86, 220, stateWidth, 52, 26, stateGradient, 'rgba(255,255,255,0.22)', 1);
-      ctx.fillStyle = '#111626';
-      ctx.fillText(stateText, 114, 254);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 58px sans-serif';
-      const headlineBottom = drawCanvasLines(ctx, posterHeadlineLines, 86, 340, 66);
-      ctx.fillStyle = 'rgba(255,255,255,0.68)';
-      ctx.font = '600 25px sans-serif';
-      drawCanvasLines(ctx, posterSubtitleLines, 88, headlineBottom + 14, 34);
-
-      ctx.shadowColor = 'rgba(0,0,0,0.46)';
-      ctx.shadowBlur = 34;
-      ctx.shadowOffsetY = 20;
-      drawRoundRect(cardX - 18, cardY - 18, cardWidth + 36, cardHeight + 36, 34, 'rgba(255,250,236,0.075)', 'rgba(244,207,131,0.24)', 1.5);
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-
-      if (loaded) {
-        ctx.save();
-        clipRoundRect(cardX, cardY, cardWidth, cardHeight, 24);
-        drawWithTarotOrientation(ctx, getCardPositions(shareReading)[0], cardX, cardY, cardWidth, cardHeight, () => drawImageCover(image, cardX, cardY, cardWidth, cardHeight));
-        ctx.restore();
-      } else {
-        const cardPlaceholder = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
-        cardPlaceholder.addColorStop(0, '#182033');
-        cardPlaceholder.addColorStop(1, '#070912');
-        drawRoundRect(cardX, cardY, cardWidth, cardHeight, 24, cardPlaceholder, 'rgba(244,207,131,0.26)', 1.5);
-        ctx.fillStyle = 'rgba(244,207,131,0.76)';
-        ctx.font = '800 28px sans-serif';
-        ctx.fillText('TAROT', cardX + 126, cardY + 274);
-      }
-      drawRoundRect(cardX, cardY, cardWidth, cardHeight, 24, undefined, 'rgba(255,255,255,0.30)', 2);
-
-      const sidePanel = ctx.createLinearGradient(sideX - 26, cardY - 18, 1012, cardY + cardHeight + 18);
-      sidePanel.addColorStop(0, 'rgba(255,250,236,0.095)');
-      sidePanel.addColorStop(1, 'rgba(255,250,236,0.036)');
-      drawRoundRect(sideX - 26, cardY - 18, 532, cardHeight + 36, 34, sidePanel, 'rgba(244,207,131,0.12)', 1);
-
-      ctx.fillStyle = '#F4CF83';
-      ctx.font = '800 24px sans-serif';
-      ctx.fillText('提问', sideX, cardY + 44);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 38px sans-serif';
-      const posterQuestionBottom = drawCanvasLines(ctx, posterQuestionLines, sideX, cardY + 96, 52);
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.fillRect(sideX, posterQuestionBottom + 22, 420, 1);
-      ctx.fillStyle = '#F4CF83';
-      ctx.font = '800 24px sans-serif';
-      ctx.fillText('牌面', sideX, posterQuestionBottom + 72);
-      ctx.font = '800 31px sans-serif';
-      drawCanvasLines(ctx, posterCardLines, sideX, posterQuestionBottom + 122, 44);
-
-      const summaryPanel = ctx.createLinearGradient(70, posterSummaryTop - 92, 1010, posterHeight - 150);
-      summaryPanel.addColorStop(0, 'rgba(255,250,236,0.070)');
-      summaryPanel.addColorStop(1, 'rgba(255,250,236,0.030)');
-      drawRoundRect(70, posterSummaryTop - 92, 940, posterSummaryLines.length * 52 + 116, 36, summaryPanel, 'rgba(244,207,131,0.10)', 1);
-
-      ctx.fillStyle = '#F4CF83';
-      ctx.font = '800 28px sans-serif';
-      ctx.fillText('塔罗少女解读', 92, posterSummaryTop - 44);
-      ctx.fillStyle = 'rgba(255,255,255,0.80)';
-      ctx.font = '500 30px sans-serif';
-      drawCanvasLines(ctx, posterSummaryLines, 92, posterSummaryTop, 52);
-
-      ctx.fillStyle = 'rgba(244,207,131,0.62)';
-      ctx.font = '700 24px sans-serif';
-      ctx.fillText('塔罗少女 Tarot Girl · 每一次牌迹都值得完整留下', 86, posterHeight - 76);
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.font = '500 18px sans-serif';
-      ctx.fillText('生成于你的个人档案', 86, posterHeight - 43);
-
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('分享图生成失败');
-      const fileName = `tarot-girl-tarot-${Date.now()}.png`;
-      const sharedNatively = await shareImageWithNativeSheet({
-        blob,
-        fileName,
-        title: shareHook.headline,
-        text: `${shareHook.state}｜${shareHook.subtitle}`,
-        dialogTitle: '分享塔罗少女牌迹',
-      });
-      if (sharedNatively) return;
-
-      const file = new File([blob], fileName, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ title: shareHook.headline, text: `${shareHook.state}｜${shareHook.subtitle}`, files: [file] });
-          return;
-        } catch (error: any) {
-          if (error?.name === 'AbortError') return;
-          console.warn('Native share failed, falling back to download:', error);
-        }
-      }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = file.name;
-      link.rel = 'noopener';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-    } catch (error) {
-      console.error('Share image failed:', error);
-      window.alert('分享图生成失败，请稍后再试。');
-    }
   };
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
@@ -3419,6 +3077,9 @@ export default function Home() {
                       <summary className="cursor-pointer rounded-xl px-3 py-3 text-[13px] text-apple-text-muted hover:bg-apple-surface-hover">更多</summary>
                       <div className="flex flex-wrap gap-1 py-2">
                         {message.role === 'ai' && <>
+                          {source?.reading && (
+                            <button type="button" onClick={() => handleShareReadingCard(source.reading!)} className="rail-button-secondary">生成分享海报</button>
+                          )}
                           <button type="button" onClick={() => navigate('/app/diary')} className="rail-button-secondary">写下感受</button>
                           <button type="button" onClick={() => handleCopy(cleanTarotAnswer(message.text))} className="rail-button-secondary">复制解读</button>
                           <button type="button" onClick={() => handleRegenerate(message.id)} disabled={isThinking || !canRegenerate} className="rail-button-secondary">重新生成</button>
@@ -3543,6 +3204,15 @@ export default function Home() {
           setFollowUpReadingId((currentId) => currentId === readingId ? null : currentId);
           setHistoryQuotaNotice(false);
         }}
+      />
+
+      <TarotShareStudio
+        open={Boolean(shareStudioTarget)}
+        reading={shareStudioTarget?.reading ?? null}
+        hook={shareStudioTarget?.hook ?? null}
+        serialNumber={shareStudioTarget?.serialNumber}
+        defaultTheme={theme === 'dark' ? 'cobalt' : 'alabaster'}
+        onClose={() => setShareStudioTarget(null)}
       />
 
       <WardrobeModal
@@ -4487,13 +4157,13 @@ function ReadingLog({
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="rounded-full border border-[#F4CF83]/28 bg-[#F4CF83]/14 px-2 py-0.5 text-xs font-black text-[#B97B28] dark:text-[#F4CF83]">
+                              <span className="rounded-full border border-[var(--lusion-cobalt)]/28 bg-[var(--lusion-cobalt-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--lusion-cobalt)]">
                                 {shareHook.state}
                               </span>
-                              <span className="line-clamp-1 text-xs font-black text-apple-text">{shareHook.headline}</span>
+                              <span className="line-clamp-1 text-xs font-bold text-apple-text">{shareHook.headline}</span>
                             </div>
                             <h3 className="mt-1.5 text-base font-medium leading-7 text-apple-text">{reading.question}</h3>
-                            <div className="mt-1 text-xs leading-snug text-[#B97B28] dark:text-[#F4CF83]">{reading.cards}</div>
+                            <div className="mt-1 text-xs font-semibold leading-snug text-[var(--lusion-cobalt)]">{reading.cards}</div>
                             <p className={clsx('rail-reader mt-3 text-apple-text-muted', canCollapse && !expanded && 'line-clamp-4')}>
                               {displaySummary}
                             </p>
@@ -4504,15 +4174,17 @@ function ReadingLog({
                             )}
                             <button type="button" onClick={() => onSelectReading(reading.id)} className="mt-2 min-h-11 rounded-xl px-2 text-[13px] font-medium text-apple-text hover:bg-apple-surface">追问这条牌迹</button>
                             <button type="button" onClick={() => { setExportStatus(''); setPendingDeleteId(reading.id); }} className="mt-2 min-h-11 rounded-xl px-2 text-[13px] text-apple-text-muted hover:bg-apple-surface"><Trash2 size={14} aria-hidden="true" className="mr-1 inline" />删除这条牌迹</button>
-                            <div className="mt-2 flex items-center justify-between gap-2">
+                            <div className="mt-2.5 flex items-center justify-between gap-2">
                               <div className="text-xs text-apple-text-muted">
                                 {formatRecordDate(reading.date)} · {getReadingSource(reading) === 'fallback' ? '本地参考' : getReadingSource(reading) === 'ai' ? 'AI 解读' : '来源未标注'}
                               </div>
                               <button
+                                type="button"
                                 onClick={() => onShare({ ...reading, summary: displaySummary })}
-                                className="rounded-full border border-apple-border bg-apple-surface px-2.5 py-1 text-xs font-bold text-apple-text-muted"
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--lusion-cobalt)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_8px_20px_-8px_rgba(26,47,251,0.55)] transition-transform active:scale-95"
                               >
-                                生成分享图
+                                <Share2 size={13} aria-hidden="true" />
+                                <span>生成分享海报</span>
                               </button>
                             </div>
                           </div>
@@ -4553,39 +4225,4 @@ function ReadingLog({
     </>,
     document.body,
   );
-}
-
-function getCanvasTextLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
-  const paragraphs = String(text || '').split(/\n+/).map((part) => part.trim()).filter(Boolean);
-  const lines: string[] = [];
-
-  paragraphs.forEach((paragraph, index) => {
-    let line = '';
-    paragraph.split('').forEach((char) => {
-      const testLine = line + char;
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        lines.push(line);
-        line = char;
-      } else {
-        line = testLine;
-      }
-    });
-    if (line) lines.push(line);
-    if (index < paragraphs.length - 1) lines.push('');
-  });
-
-  return lines.length ? lines : [''];
-}
-
-function drawCanvasLines(
-  ctx: CanvasRenderingContext2D,
-  lines: string[],
-  x: number,
-  y: number,
-  lineHeight: number,
-) {
-  lines.forEach((line, index) => {
-    if (line) ctx.fillText(line, x, y + index * lineHeight);
-  });
-  return y + lines.length * lineHeight;
 }

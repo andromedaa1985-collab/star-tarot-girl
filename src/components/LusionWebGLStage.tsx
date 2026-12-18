@@ -394,11 +394,11 @@ function computeFormationHome(
     }
     case 'oracle':
     default: {
-      const rx = 4.9 + (i % 4) * 1.1;
-      const ry = 3.2 + ((i + 1) % 3) * 1.05;
-      const hx = Math.cos(angle) * rx + 0.8;
+      const rx = 4.3 + (i % 4) * 0.95;
+      const ry = 2.9 + ((i + 1) % 3) * 1.0;
+      const hx = Math.cos(angle) * rx + 0.65;
       const hy = Math.sin(angle) * ry;
-      const hz = (hx < -0.6 ? -3.8 : -2.8) - (i % 3) * 0.45;
+      const hz = (hx < -0.6 ? -3.1 : -2.2) - (i % 3) * 0.42;
       out.set(hx, hy, hz);
       return out;
     }
@@ -635,12 +635,22 @@ export default function LusionWebGLStage({
     const BODY_COUNT = 22;
     const initHome = new THREE.Vector3();
 
+    const initAspect = (container.clientWidth || window.innerWidth) / Math.max(1, container.clientHeight || window.innerHeight);
+    const initXScale = Math.min(1, Math.max(0.42, initAspect / 1.15));
+    const initYScale = initAspect < 0.85 ? 1.15 : 1.0;
+
     for (let i = 0; i < BODY_COUNT; i += 1) {
       computeFormationHome(propsRef.current.preset, i, BODY_COUNT, 0, propsRef.current.scrollProgress, initHome);
+      if (initAspect < 0.85) {
+        initHome.x = (initHome.x - 0.65) * initXScale;
+      } else {
+        initHome.x *= initXScale;
+      }
+      initHome.y *= initYScale;
       const geo = sculptGeos[i % sculptGeos.length];
       const mat = sculptMats[i % sculptMats.length];
       const mesh = new THREE.Mesh(geo, mat);
-      const scale = 0.62 + ((i * 37) % 100) / 145;
+      const scale = (initAspect < 0.85 ? 0.56 : 0.62) + ((i * 37) % 100) / 145;
       mesh.scale.setScalar(scale);
       mesh.position.copy(initHome);
       mesh.rotation.set(i * 0.7, i * 1.1, i * 0.4);
@@ -1070,13 +1080,23 @@ export default function LusionWebGLStage({
       ring2.rotation.y = 0.52 + pointerNdc.x * 0.22;
 
       // Update 22 Glossy 3D Sculptural Physics Bodies morphing smoothly into active chapter formation
+      // Aspect-aware horizontal compression keeps all 22 3D spheres visibly framed on narrow mobile portrait screens!
+      const isPortrait = camera.aspect < 0.85;
+      const xSpreadScale = Math.min(1, Math.max(0.42, camera.aspect / 1.15));
+      const ySpreadScale = isPortrait ? 1.15 : 1.0;
       const count = bodies.length;
       for (let i = 0; i < count; i += 1) {
         const b = bodies[i];
         computeFormationHome(curPreset, i, count, t, curScroll, tmpTargetHome);
+        if (isPortrait) {
+          tmpTargetHome.x = (tmpTargetHome.x - (curPreset === 'oracle' || curPreset === 'landing' ? 0.65 : 0)) * xSpreadScale;
+        } else {
+          tmpTargetHome.x *= xSpreadScale;
+        }
+        tmpTargetHome.y *= ySpreadScale;
 
         const driftAmp = baseSpec.speedMult;
-        const driftX = Math.cos(t * b.orbitSpeed * driftAmp + b.phase) * 0.36;
+        const driftX = Math.cos(t * b.orbitSpeed * driftAmp + b.phase) * (isPortrait ? 0.22 : 0.36);
         const driftY = Math.sin(t * b.orbitSpeed * 1.15 * driftAmp + b.phase) * 0.3;
         const driftZ = Math.sin(t * 0.35 + b.phase) * 0.34;
 
