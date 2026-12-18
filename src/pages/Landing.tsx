@@ -92,8 +92,12 @@ export default function Landing() {
         </span>
       </aside>
 
-      {/* Mobile Bottom Floating Scroll-Scene Telemetry Pill (<1024px) */}
-      <div aria-hidden="true" className="lusion-mobile-scroll-pill">
+      {/* Mobile Bottom Floating Scroll-Scene Telemetry Pill (<1024px, glides in once scrolling) */}
+      <div
+        aria-hidden="true"
+        data-visible={scrollProgress > 0.04 ? 'true' : 'false'}
+        className="lusion-mobile-scroll-pill"
+      >
         <span className="lusion-eyebrow-pill-dot" />
         <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-apple-text">
           {scrollStageLabel}

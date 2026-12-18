@@ -448,7 +448,8 @@ button, a {
   position: fixed;
   left: 50%;
   bottom: calc(14px + var(--app-safe-bottom));
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(14px);
+  opacity: 0;
   z-index: 40;
   display: inline-flex;
   align-items: center;
@@ -462,6 +463,12 @@ button, a {
   box-shadow: var(--app-dock-shadow);
   pointer-events: none;
   white-space: nowrap;
+  transition: opacity 280ms var(--lusion-ease), transform 320ms var(--lusion-ease);
+}
+
+.lusion-mobile-scroll-pill[data-visible="true"] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 .lusion-mobile-scroll-track {
