@@ -8,7 +8,14 @@ import { CloudSyncNotice } from './CloudSyncNotice';
 import { WorkspaceStorageNotice } from './WorkspaceStorageNotice';
 import RouteTransition from './ui/RouteTransition';
 import LusionCursor from './LusionCursor';
+import LusionIntroCurtain from './LusionIntroCurtain';
 import LusionRollingText from './LusionRollingText';
+import {
+  LusionStageProvider,
+  PRESET_LABELS,
+  resolvePresetForPath,
+  useLusionStage,
+} from './LusionStageContext';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/uiMotion';
 
 const LusionWebGLStage = React.lazy(() => import('./LusionWebGLStage'));
@@ -46,12 +53,12 @@ const PRIMARY_NAV: readonly NavRoute[] = [
 ];
 
 const DRAWER_LINKS = [
-  { to: '/app', label: '今日抽牌', code: '01 · ORACLE', end: true },
-  { to: '/app/deck', label: '二十二牌库', code: '02 · ARCANA 22' },
-  { to: '/app/explore', label: '主题探索', code: '03 · EXPLORE' },
-  { to: '/app/diary', label: '占卜日记', code: '04 · JOURNAL' },
-  { to: '/app/collection', label: '收藏图鉴', code: '05 · COLLECTION' },
-  { to: '/app/profile', label: '我的档案', code: '06 · PROFILE' },
+  { to: '/app', label: '今日抽牌', code: '01 · 钴蓝神谕', end: true },
+  { to: '/app/deck', label: '二十二牌库', code: '02 · 铂银画廊' },
+  { to: '/app/explore', label: '主题探索', code: '03 · 紫靛星涡' },
+  { to: '/app/diary', label: '占卜日记', code: '04 · 松青地平' },
+  { to: '/app/collection', label: '收藏图鉴', code: '05 · 棱镜穹顶' },
+  { to: '/app/profile', label: '我的档案', code: '06 · 石墨静域' },
   { to: '/app/settings', label: '设置与存档', code: '07 · SETTINGS' },
 ] as const;
 
@@ -62,30 +69,70 @@ function isRouteActive(pathname: string, item: { to: string; end?: boolean; acti
 }
 
 export default function Layout() {
+  return (
+    <LusionStageProvider>
+      <LayoutShell />
+    </LusionStageProvider>
+  );
+}
+
+function LayoutShell() {
   const { pathname } = useLocation();
   const { theme, setTheme } = useAppContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const reducedMotion = useReducedMotion();
-  const isHomeRoute = pathname === '/app' || pathname === '/app/';
+
+  const {
+    activeSlot,
+    setActiveSlot,
+    flipSignal,
+    burstSignal,
+    conversationOpen,
+  } = useLusionStage();
+
+  const activePreset = resolvePresetForPath(pathname, conversationOpen);
+  const sceneMeta = PRESET_LABELS[activePreset];
 
   return (
     <div className="rail-app font-sans">
+      <LusionIntroCurtain />
       <LusionCursor />
 
-      {/* Home owns the interactive 3D card stage; subpages share one lightweight ambient 3D physics world */}
-      {!isHomeRoute && (
-        <Suspense fallback={null}>
-          <LusionWebGLStage mode="ambient" />
-        </Suspense>
-      )}
+      {/* ONE persistent WebGL 3D world that smoothly morphs palette, formation, lighting & camera across every route */}
+      <Suspense fallback={null}>
+        <LusionWebGLStage
+          preset={activePreset}
+          activeSlot={activeSlot}
+          onSlotChange={setActiveSlot}
+          flipSignal={flipSignal}
+          burstSignal={burstSignal}
+          desktopArcOffsetX={2.28}
+        />
+      </Suspense>
 
       {/* Floating Lusion Top Frame Navigation */}
       <header className="lusion-topbar">
-        <Link to="/app" className="lusion-brand" data-cursor="HOME">
-          <span className="lusion-brand-dot" aria-hidden="true" />
-          <span className="lusion-brand-name">塔罗少女</span>
-          <span className="lusion-brand-sub">TAROT GIRL · 3D</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/app" className="lusion-brand" data-cursor="HOME">
+            <span className="lusion-brand-dot" aria-hidden="true" />
+            <span className="lusion-brand-name">塔罗少女</span>
+            <span className="lusion-brand-sub">TAROT GIRL · 3D</span>
+          </Link>
+
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={activePreset}
+              initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.24, ease: MOTION_EASE }}
+              className="lusion-scene-chip"
+            >
+              <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
+              <span>{sceneMeta.code} · {sceneMeta.name}</span>
+            </motion.span>
+          </AnimatePresence>
+        </div>
 
         <nav className="lusion-desktop-nav" aria-label="主导航">
           {PRIMARY_NAV.map((item) => {
@@ -164,7 +211,7 @@ export default function Layout() {
               <div>
                 <div className="mb-6 flex items-center justify-between border-b border-apple-border pb-4">
                   <span className="font-mono text-xs font-semibold tracking-[0.16em] text-apple-text-muted">
-                    NAVIGATION // 目录
+                    NAVIGATION // 场景目录
                   </span>
                   <button
                     type="button"

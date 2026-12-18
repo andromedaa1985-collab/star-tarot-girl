@@ -117,7 +117,7 @@ export default function Auth() {
     <main className="relative h-full overflow-y-auto bg-transparent px-5 pt-[calc(20px+var(--app-safe-top))] pb-[calc(20px+var(--app-safe-bottom))] font-sans text-apple-text sm:px-8">
       <LusionCursor />
       <React.Suspense fallback={null}>
-        <LusionWebGLStage mode="ambient" />
+        <LusionWebGLStage preset="profile" />
       </React.Suspense>
       <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-40px)] w-full max-w-5xl flex-col">
         <nav aria-label="账户导航" className="flex items-center justify-between gap-4">

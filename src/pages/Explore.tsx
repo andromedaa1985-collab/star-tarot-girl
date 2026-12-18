@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Compass, GitBranch, Moon, BookOpen, Layers } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import { useAppContext } from '../store';
 import { hasFeatureAccess } from '../lib/membership';
+import { MOTION_EASE } from '../lib/uiMotion';
 
 const exploreItems = [
   { num: '01', code: '22 PLATES', to: '/app/deck', title: '二十二张雕塑牌册', description: '沉浸翻阅全部 22 张 MECHA-V1 白瓷黑钛大阿卡纳雕塑牌面与牌意。', icon: BookOpen },
@@ -15,20 +17,26 @@ const exploreItems = [
 
 export default function Explore() {
   const { membership } = useAppContext();
+  const reducedMotion = useReducedMotion();
 
   return (
     <div className="rail-page">
       <div className="rail-page-content max-w-[860px]">
         <PageHeader
-          eyebrow="EXPLORE // 探索空间"
+          eyebrow="SCENE 03 // 紫靛星涡 · 探索空间"
           title="主题探索"
           description="从雕塑牌库到理性沙盘，挑选此刻最适合你的自我对话工具。"
         />
         <nav aria-label="探索工具">
           <ul className="rail-explore-list">
-            {exploreItems.map(({ num, code, to, title, description, icon: Icon }) => (
-              <li key={to}>
-                <Link to={to} className="rail-explore-card group">
+            {exploreItems.map(({ num, code, to, title, description, icon: Icon }, idx) => (
+              <motion.li
+                key={to}
+                initial={reducedMotion ? false : { opacity: 0, y: 24, filter: 'blur(5px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: reducedMotion ? 0 : 0.48, delay: idx * 0.07, ease: MOTION_EASE }}
+              >
+                <Link to={to} data-cursor="OPEN" className="rail-explore-card group">
                   <span className="hidden w-8 shrink-0 font-mono text-xs font-bold tracking-[0.14em] text-[var(--lusion-cobalt)] sm:inline-block">
                     {num}
                   </span>
@@ -51,7 +59,7 @@ export default function Explore() {
                     <ArrowUpRight size={17} aria-hidden="true" />
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </nav>

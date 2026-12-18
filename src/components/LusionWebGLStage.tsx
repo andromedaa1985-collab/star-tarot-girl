@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { TAROT_CARDS, TAROT_CARD_BACK, resolveTarotArtwork } from '../lib/tarotDeck';
 import { useAppContext } from '../store';
+import type { LusionScenePreset } from './LusionStageContext';
 
 export const LUSION_SHOWCASE_INDICES = [17, 0, 2, 19, 18, 10, 1] as const;
 
@@ -12,27 +13,151 @@ export const LUSION_ROMAN_NUMERALS = [
 ] as const;
 
 interface LusionWebGLStageProps {
-  /** 'stage' renders full interactive 3D tarot monolith arc + 24 glossy physics sculptures;
-   *  'ambient' keeps the fluid GLSL shader + drifting 3D physics sculptures behind subpages. */
-  mode?: 'stage' | 'ambient';
+  preset?: LusionScenePreset;
   activeSlot?: number;
   onSlotChange?: (slot: number) => void;
   flipSignal?: number;
   burstSignal?: number;
-  /** Offset center of the 3D tarot arc horizontally on wide desktop screens (default 1.55) */
+  scrollProgress?: number;
   desktopArcOffsetX?: number;
 }
 
 interface SculptBody {
   mesh: THREE.Mesh;
-  home: THREE.Vector3;
   pos: THREE.Vector3;
   vel: THREE.Vector3;
   rotVel: THREE.Vector3;
   radius: number;
   phase: number;
   orbitSpeed: number;
+  index: number;
 }
+
+interface WorldVisualSpec {
+  darkBase: [number, number, number];
+  darkMid: [number, number, number];
+  darkAccent: [number, number, number];
+  lightBase: [number, number, number];
+  lightMid: [number, number, number];
+  lightAccent: [number, number, number];
+  accentHex: string;
+  ringHex: string;
+  camPos: [number, number, number];
+  speedMult: number;
+  accentIntensity: number;
+}
+
+/**
+ * Distinct per-route visual worlds (linear RGB for ACES Filmic + sRGB output).
+ * Every route smoothly cross-fades shader palette, HDR rim color, glossy sculpture tint,
+ * 3D formation geometry, and camera vantage point — zero identical static backgrounds.
+ */
+const WORLD_SPECS: Record<LusionScenePreset, WorldVisualSpec> = {
+  landing: {
+    darkBase: [0.0025, 0.0032, 0.008],
+    darkMid: [0.008, 0.013, 0.044],
+    darkAccent: [0.025, 0.07, 0.84],
+    lightBase: [0.84, 0.86, 0.96],
+    lightMid: [0.68, 0.73, 0.93],
+    lightAccent: [0.03, 0.08, 0.9],
+    accentHex: '#1a2ffb',
+    ringHex: '#2e49ff',
+    camPos: [0, 0, 11.4],
+    speedMult: 1.0,
+    accentIntensity: 1.0,
+  },
+  oracle: {
+    darkBase: [0.0024, 0.0032, 0.0078],
+    darkMid: [0.0075, 0.012, 0.04],
+    darkAccent: [0.024, 0.068, 0.82],
+    lightBase: [0.84, 0.86, 0.95],
+    lightMid: [0.7, 0.74, 0.92],
+    lightAccent: [0.03, 0.08, 0.88],
+    accentHex: '#1a2ffb',
+    ringHex: '#3350ff',
+    camPos: [0, 0, 11.4],
+    speedMult: 1.0,
+    accentIntensity: 1.0,
+  },
+  reading: {
+    darkBase: [0.002, 0.0035, 0.009],
+    darkMid: [0.006, 0.012, 0.032],
+    darkAccent: [0.016, 0.055, 0.42],
+    lightBase: [0.87, 0.89, 0.96],
+    lightMid: [0.77, 0.81, 0.94],
+    lightAccent: [0.04, 0.12, 0.65],
+    accentHex: '#2542b8',
+    ringHex: '#3c5ec7',
+    camPos: [0, -0.5, 13.6],
+    speedMult: 0.48,
+    accentIntensity: 0.65,
+  },
+  deck: {
+    darkBase: [0.004, 0.005, 0.0095],
+    darkMid: [0.014, 0.018, 0.032],
+    darkAccent: [0.09, 0.17, 0.46],
+    lightBase: [0.88, 0.89, 0.94],
+    lightMid: [0.76, 0.79, 0.88],
+    lightAccent: [0.1, 0.2, 0.62],
+    accentHex: '#5c78c8',
+    ringHex: '#9cb0e8',
+    camPos: [0.4, 1.35, 12.8],
+    speedMult: 0.75,
+    accentIntensity: 0.85,
+  },
+  explore: {
+    darkBase: [0.005, 0.0025, 0.011],
+    darkMid: [0.02, 0.009, 0.052],
+    darkAccent: [0.18, 0.045, 0.86],
+    lightBase: [0.87, 0.85, 0.96],
+    lightMid: [0.76, 0.7, 0.94],
+    lightAccent: [0.22, 0.06, 0.85],
+    accentHex: '#6336ff',
+    ringHex: '#8458ff',
+    camPos: [-1.1, 0.35, 12.2],
+    speedMult: 1.25,
+    accentIntensity: 1.1,
+  },
+  diary: {
+    darkBase: [0.0022, 0.006, 0.0085],
+    darkMid: [0.006, 0.022, 0.032],
+    darkAccent: [0.018, 0.24, 0.32],
+    lightBase: [0.85, 0.91, 0.92],
+    lightMid: [0.72, 0.84, 0.86],
+    lightAccent: [0.03, 0.3, 0.38],
+    accentHex: '#128596',
+    ringHex: '#2ca9bc',
+    camPos: [0, -1.0, 13.5],
+    speedMult: 0.58,
+    accentIntensity: 0.88,
+  },
+  collection: {
+    darkBase: [0.002, 0.007, 0.009],
+    darkMid: [0.006, 0.028, 0.038],
+    darkAccent: [0.02, 0.42, 0.48],
+    lightBase: [0.84, 0.93, 0.93],
+    lightMid: [0.68, 0.86, 0.88],
+    lightAccent: [0.02, 0.42, 0.5],
+    accentHex: '#14b8b8',
+    ringHex: '#38dce0',
+    camPos: [0.7, 0.25, 12.0],
+    speedMult: 0.9,
+    accentIntensity: 1.05,
+  },
+  profile: {
+    darkBase: [0.0035, 0.004, 0.0065],
+    darkMid: [0.011, 0.013, 0.021],
+    darkAccent: [0.055, 0.07, 0.16],
+    lightBase: [0.89, 0.9, 0.93],
+    lightMid: [0.8, 0.82, 0.88],
+    lightAccent: [0.1, 0.13, 0.28],
+    accentHex: '#505b7c',
+    ringHex: '#7d88a8',
+    camPos: [0, 0, 14.2],
+    speedMult: 0.42,
+    accentIntensity: 0.55,
+  },
+};
 
 const FLUID_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -41,21 +166,25 @@ const FLUID_VERT = /* glsl */ `
   uniform vec2 uPointer;
   uniform float uShock;
   uniform vec2 uShockPos;
+  uniform float uTransition;
+  uniform float uWaveScale;
 
   void main() {
     vUv = uv;
     vec3 pos = position;
-    float w1 = sin(pos.x * 0.42 + uTime * 0.55) * cos(pos.y * 0.36 - uTime * 0.42) * 0.48;
-    float w2 = sin((pos.x * 0.25 - pos.y * 0.32) + uTime * 0.34) * 0.36;
+    float w1 = sin(pos.x * 0.42 + uTime * 0.55) * cos(pos.y * 0.36 - uTime * 0.42) * 0.48 * uWaveScale;
+    float w2 = sin((pos.x * 0.25 - pos.y * 0.32) + uTime * 0.34) * 0.36 * uWaveScale;
     vec2 pWorld = (uPointer - 0.5) * vec2(18.0, 11.0);
     float dPtr = length(pos.xy - pWorld);
     float wake = exp(-dPtr * 0.32) * 0.72;
 
     vec2 sWorld = (uShockPos - 0.5) * vec2(18.0, 11.0);
     float dShock = length(pos.xy - sWorld);
-    float ring = sin((dShock - (1.0 - uShock) * 14.0) * 2.4) * exp(-dShock * 0.24) * uShock * 1.1;
+    float ring = sin((dShock - (1.0 - uShock) * 14.0) * 2.4) * exp(-dShock * 0.24) * uShock * 1.15;
 
-    float elev = w1 + w2 + wake + ring;
+    float tWave = sin((pos.x * 0.55 - (1.0 - uTransition) * 16.0)) * uTransition * 0.85;
+
+    float elev = w1 + w2 + wake + ring + tWave;
     pos.z += elev;
     vElev = elev;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -66,33 +195,29 @@ const FLUID_FRAG = /* glsl */ `
   varying vec2 vUv;
   varying float vElev;
   uniform float uTime;
-  uniform float uDark;
+  uniform vec3 uColorBase;
+  uniform vec3 uColorMid;
+  uniform vec3 uColorAccent;
   uniform vec2 uPointer;
   uniform float uShock;
+  uniform float uTransition;
+  uniform float uAccentStrength;
 
   void main() {
     float wave = smoothstep(-0.85, 1.25, vElev);
-    float ribbon = smoothstep(0.38, 0.92, sin(vUv.x * 9.0 + vElev * 2.4 - uTime * 0.45) * 0.5 + 0.5);
+    float ribbon = smoothstep(0.36, 0.92, sin(vUv.x * 9.0 + vElev * 2.4 - uTime * 0.45) * 0.5 + 0.5);
     float distPtr = length(vUv - uPointer);
-    float ptrGlow = exp(-distPtr * 3.2);
+    float ptrGlow = exp(-distPtr * 3.1);
 
-    // Light Lusion Ice-Alabaster palette (linear RGB for ACES + sRGB output)
-    vec3 lBase = vec3(0.84, 0.86, 0.95);
-    vec3 lMid  = vec3(0.70, 0.74, 0.92);
-    vec3 lCob  = vec3(0.03, 0.08, 0.88);
-    vec3 lightCol = mix(lBase, lMid, wave * 0.55);
-    lightCol = mix(lightCol, lCob, ribbon * 0.08 + ptrGlow * 0.10 + uShock * 0.08);
+    // Sweeping horizontal cross-fade veil during route/scene transitions
+    float sweepBand = exp(-abs(vUv.x - (1.0 - uTransition)) * 6.5) * uTransition * 0.38;
 
-    // Dark Lusion Deep Velvet Obsidian palette (true deep #060812 in linear RGB)
-    vec3 dBase = vec3(0.0025, 0.0032, 0.0075);
-    vec3 dMid  = vec3(0.0075, 0.0115, 0.038);
-    vec3 dCob  = vec3(0.025, 0.065, 0.78);
-    vec3 dIce  = vec3(0.16, 0.24, 0.72);
-    vec3 darkCol = mix(dBase, dMid, wave * 0.85);
-    darkCol = mix(darkCol, dCob, ribbon * 0.14 + ptrGlow * 0.22 + uShock * 0.16);
-    darkCol += dIce * pow(wave, 3.2) * 0.08;
-
-    vec3 col = mix(lightCol, darkCol, uDark);
+    vec3 col = mix(uColorBase, uColorMid, wave * 0.8);
+    col = mix(
+      col,
+      uColorAccent,
+      clamp((ribbon * 0.14 + ptrGlow * 0.20 + uShock * 0.16 + sweepBand) * uAccentStrength, 0.0, 0.85)
+    );
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -102,32 +227,163 @@ function dispatchCursorLabel(label: string) {
   window.dispatchEvent(new CustomEvent('lusion-cursor-label', { detail: label }));
 }
 
+function computeFormationHome(
+  preset: LusionScenePreset,
+  i: number,
+  total: number,
+  t: number,
+  scrollProgress: number,
+  out: THREE.Vector3,
+) {
+  const frac = i / total;
+  const angle = frac * Math.PI * 2 + (i % 3) * 0.25;
+
+  // On Landing, smoothly morph between Oracle Halo -> Diagonal Vortex -> Finale Burst as user scrolls!
+  if (preset === 'landing') {
+    const s = Math.max(0, Math.min(1, scrollProgress));
+    const haloX = Math.cos(angle) * (4.4 + (i % 4) * 1.1) + 0.8;
+    const haloY = Math.sin(angle) * (2.6 + ((i + 1) % 3) * 1.05);
+    const haloZ = (haloX < -0.6 ? -3.4 : -2.2) + (i % 4) * 0.65;
+
+    const vortexAngle = angle * 1.6 + t * 0.35 + s * 3.2;
+    const vortexR = 2.6 + (i % 5) * 0.75;
+    const vortexX = Math.cos(vortexAngle) * vortexR * 1.45;
+    const vortexY = (frac - 0.5) * 6.2 + Math.sin(vortexAngle) * 0.9;
+    const vortexZ = -1.6 + Math.sin(vortexAngle) * 2.2;
+
+    const burstR = 5.4 + (i % 4) * 0.8;
+    const burstX = Math.cos(angle + t * 0.12) * burstR;
+    const burstY = Math.sin(angle + t * 0.12) * (burstR * 0.62);
+    const burstZ = -2.2 + (i % 3) * 0.85;
+
+    if (s < 0.6) {
+      const k = s / 0.6;
+      const e = k * k * (3 - 2 * k);
+      out.set(
+        THREE.MathUtils.lerp(haloX, vortexX, e),
+        THREE.MathUtils.lerp(haloY, vortexY, e),
+        THREE.MathUtils.lerp(haloZ, vortexZ, e),
+      );
+    } else {
+      const k = (s - 0.6) / 0.4;
+      const e = k * k * (3 - 2 * k);
+      out.set(
+        THREE.MathUtils.lerp(vortexX, burstX, e),
+        THREE.MathUtils.lerp(vortexY, burstY, e),
+        THREE.MathUtils.lerp(vortexZ, burstZ, e),
+      );
+    }
+    return out;
+  }
+
+  switch (preset) {
+    case 'deck': {
+      // Architectural double-helix gallery corridor flanking left & right
+      const side = i % 2 === 0 ? 1 : -1;
+      const row = Math.floor(i / 2);
+      const helixA = row * 0.55 + t * 0.22;
+      out.set(
+        side * (4.3 + Math.cos(helixA) * 1.15),
+        (row - total / 4) * 0.72,
+        -2.6 + Math.sin(helixA) * 1.9,
+      );
+      return out;
+    }
+    case 'explore': {
+      // Dynamic 3D Mobius spiral vortex
+      const vA = angle * 1.5 + t * 0.36;
+      const r = 3.2 + Math.sin(angle * 3.0) * 1.4;
+      out.set(
+        Math.cos(vA) * r * 1.35,
+        Math.sin(vA) * r * 0.78,
+        -2.2 + Math.cos(vA * 2.0) * 1.6,
+      );
+      return out;
+    }
+    case 'diary': {
+      // Calm low horizon wave so upper 70% writing surface stays serene
+      const spreadX = (frac - 0.5) * 12.6;
+      const waveY = -2.75 + Math.sin(frac * Math.PI * 3.0 + t * 0.45) * 0.68;
+      const z = -2.6 + (i % 3) * 0.65;
+      out.set(spreadX, waveY, z);
+      return out;
+    }
+    case 'collection': {
+      // Geodesic prism crystal dome slowly rotating
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / total);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i + t * 0.24;
+      const r = 4.9;
+      out.set(
+        r * Math.sin(phi) * Math.cos(theta) * 1.25,
+        r * Math.cos(phi) * 0.82,
+        -2.8 + r * Math.sin(phi) * Math.sin(theta) * 0.55,
+      );
+      return out;
+    }
+    case 'reading': {
+      // Wide peaceful perimeter frame tucked deep in Z
+      const rx = 6.2 + (i % 3) * 0.9;
+      const ry = 3.6 + (i % 2) * 0.8;
+      out.set(Math.cos(angle) * rx, Math.sin(angle) * ry, -4.4 + (i % 3) * 0.4);
+      return out;
+    }
+    case 'profile': {
+      // Ultra-minimal deep graphite perimeter
+      const rx = 6.4 + (i % 3) * 1.1;
+      const ry = 3.8 + (i % 2) * 0.9;
+      out.set(Math.cos(angle + t * 0.05) * rx, Math.sin(angle + t * 0.05) * ry, -5.0);
+      return out;
+    }
+    case 'oracle':
+    default: {
+      const rx = 4.4 + (i % 4) * 1.1;
+      const ry = 2.6 + ((i + 1) % 3) * 1.05;
+      const hx = Math.cos(angle) * rx + 0.8;
+      const hy = Math.sin(angle) * ry;
+      const hz = (hx < -0.6 ? -3.4 : -2.2) + (i % 4) * 0.65;
+      out.set(hx, hy, hz);
+      return out;
+    }
+  }
+}
+
 export default function LusionWebGLStage({
-  mode = 'stage',
+  preset = 'oracle',
   activeSlot = 0,
   onSlotChange,
   flipSignal = 0,
   burstSignal = 0,
-  desktopArcOffsetX = 1.62,
+  scrollProgress = 0,
+  desktopArcOffsetX = 2.28,
 }: LusionWebGLStageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { theme } = useAppContext();
   const [webglFailed, setWebglFailed] = useState(false);
 
   const propsRef = useRef({
-    mode,
+    preset,
     activeSlot,
     onSlotChange,
     theme,
+    scrollProgress,
     desktopArcOffsetX,
   });
-  propsRef.current = { mode, activeSlot, onSlotChange, theme, desktopArcOffsetX };
+  propsRef.current = {
+    preset,
+    activeSlot,
+    onSlotChange,
+    theme,
+    scrollProgress,
+    desktopArcOffsetX,
+  };
 
   const flipTargetRef = useRef(0);
-  const triggerShockRef = useRef<((nx?: number, ny?: number) => void) | null>(null);
+  const triggerShockRef = useRef<((nx?: number, ny?: number, gentle?: boolean) => void) | null>(null);
+  const transitionWaveRef = useRef(0);
   const prevFlipSignal = useRef(flipSignal);
   const prevBurstSignal = useRef(burstSignal);
   const prevActiveSlot = useRef(activeSlot);
+  const prevPresetRef = useRef<LusionScenePreset>(preset);
 
   useEffect(() => {
     if (flipSignal !== prevFlipSignal.current) {
@@ -146,9 +402,18 @@ export default function LusionWebGLStage({
   useEffect(() => {
     if (burstSignal !== prevBurstSignal.current) {
       prevBurstSignal.current = burstSignal;
-      triggerShockRef.current?.(0.58, 0.48);
+      triggerShockRef.current?.(0.58, 0.48, false);
     }
   }, [burstSignal]);
+
+  // Trigger a smooth choreographed transition wave + orbital swirl whenever the route/preset changes!
+  useEffect(() => {
+    if (preset !== prevPresetRef.current) {
+      prevPresetRef.current = preset;
+      transitionWaveRef.current = 1.0;
+      triggerShockRef.current?.(0.5, 0.5, true);
+    }
+  }, [preset]);
 
   useEffect(() => {
     const container = hostRef.current;
@@ -184,7 +449,7 @@ export default function LusionWebGLStage({
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
     camera.position.set(0, 0, 11.4);
 
-    // Procedural Studio HDR Reflections (RoomEnvironment)
+    // Procedural Studio HDR Reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
@@ -197,22 +462,29 @@ export default function LusionWebGLStage({
     keyLight.position.set(5, 7, 9);
     scene.add(keyLight);
 
-    const cobaltRim = new THREE.DirectionalLight('#2340ff', 2.4);
-    cobaltRim.position.set(-7, -3, 4);
-    scene.add(cobaltRim);
+    const rimLight = new THREE.DirectionalLight('#2340ff', 2.6);
+    rimLight.position.set(-7, -3, 4);
+    scene.add(rimLight);
 
     const ptrLight = new THREE.PointLight('#4c67ff', 14, 18, 1.5);
     ptrLight.position.set(2, 1, 6);
     scene.add(ptrLight);
 
-    // 1. Custom GLSL Liquid Silk-Plasma Backplane
-    const fluidGeo = new THREE.PlaneGeometry(34, 22, 64, 42);
+    // 1. Custom GLSL Multi-World Fluid Silk-Plasma Backplane
+    const initSpec = WORLD_SPECS[propsRef.current.preset] ?? WORLD_SPECS.oracle;
+    const initDark = propsRef.current.theme === 'dark';
+    const fluidGeo = new THREE.PlaneGeometry(36, 24, 64, 42);
     const fluidUniforms = {
       uTime: { value: 0 },
-      uDark: { value: propsRef.current.theme === 'dark' ? 1.0 : 0.0 },
+      uColorBase: { value: new THREE.Vector3(...(initDark ? initSpec.darkBase : initSpec.lightBase)) },
+      uColorMid: { value: new THREE.Vector3(...(initDark ? initSpec.darkMid : initSpec.lightMid)) },
+      uColorAccent: { value: new THREE.Vector3(...(initDark ? initSpec.darkAccent : initSpec.lightAccent)) },
       uPointer: { value: new THREE.Vector2(0.62, 0.5) },
       uShock: { value: 0.0 },
       uShockPos: { value: new THREE.Vector2(0.55, 0.5) },
+      uTransition: { value: 0.0 },
+      uWaveScale: { value: 1.0 },
+      uAccentStrength: { value: initSpec.accentIntensity },
     };
     const fluidMat = new THREE.ShaderMaterial({
       vertexShader: FLUID_VERT,
@@ -221,7 +493,7 @@ export default function LusionWebGLStage({
       depthWrite: false,
     });
     const fluidMesh = new THREE.Mesh(fluidGeo, fluidMat);
-    fluidMesh.position.set(0, 0, -6.5);
+    fluidMesh.position.set(0, 0, -6.8);
     scene.add(fluidMesh);
 
     // 2. Sculptural Orbital Wire Rings
@@ -229,7 +501,7 @@ export default function LusionWebGLStage({
     const ringGeo1 = new THREE.TorusGeometry(4.3, 0.014, 12, 120);
     const ringGeo2 = new THREE.TorusGeometry(3.25, 0.011, 12, 100);
     const ringMat1 = new THREE.MeshStandardMaterial({
-      color: '#1a2ffb',
+      color: initSpec.ringHex,
       metalness: 0.85,
       roughness: 0.15,
       transparent: true,
@@ -249,7 +521,7 @@ export default function LusionWebGLStage({
     orbitalGroup.add(ring1, ring2);
     scene.add(orbitalGroup);
 
-    // 3. Lusion Signature 24 Glossy 3D Sculptural Physics Bodies
+    // 3. 22 Glossy 3D Sculptural Physics Bodies (dynamically tinted per chapter world)
     const chromeMat = new THREE.MeshPhysicalMaterial({
       color: '#edf1ff',
       metalness: 0.98,
@@ -258,13 +530,13 @@ export default function LusionWebGLStage({
       clearcoatRoughness: 0.05,
       envMapIntensity: 1.5,
     });
-    const cobaltMat = new THREE.MeshPhysicalMaterial({
-      color: '#1a2ffb',
+    const accentSculptMat = new THREE.MeshPhysicalMaterial({
+      color: initSpec.accentHex,
       metalness: 0.25,
       roughness: 0.1,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
-      iridescence: 0.55,
+      iridescence: 0.58,
       iridescenceIOR: 1.35,
       envMapIntensity: 1.4,
     });
@@ -283,8 +555,8 @@ export default function LusionWebGLStage({
       transmission: 0.82,
       ior: 1.48,
       thickness: 1.2,
-      iridescence: 0.9,
-      iridescenceIOR: 1.3,
+      iridescence: 0.92,
+      iridescenceIOR: 1.32,
       clearcoat: 1.0,
     });
 
@@ -296,34 +568,27 @@ export default function LusionWebGLStage({
       new THREE.OctahedronGeometry(0.42, 0),
       new THREE.IcosahedronGeometry(0.38, 1),
     ];
-    const sculptMats = [chromeMat, cobaltMat, obsidianChromeMat, crystalGlassMat];
+    const sculptMats = [chromeMat, accentSculptMat, obsidianChromeMat, crystalGlassMat];
 
     const bodies: SculptBody[] = [];
     const sculptGroup = new THREE.Group();
     const BODY_COUNT = 22;
+    const initHome = new THREE.Vector3();
 
     for (let i = 0; i < BODY_COUNT; i += 1) {
-      const angle = (i / BODY_COUNT) * Math.PI * 2 + (i % 3) * 0.25;
-      const ringRadiusX = 4.4 + (i % 4) * 1.1;
-      const ringRadiusY = 2.6 + ((i + 1) % 3) * 1.05;
-      const hx = Math.cos(angle) * ringRadiusX + 0.8;
-      const hy = Math.sin(angle) * ringRadiusY;
-      // Keep shapes on the left text zone further back in Z so typography stays razor legible
-      const z = (hx < -0.6 ? -3.4 : -2.2) + (i % 4) * 0.65;
-
+      computeFormationHome(propsRef.current.preset, i, BODY_COUNT, 0, propsRef.current.scrollProgress, initHome);
       const geo = sculptGeos[i % sculptGeos.length];
       const mat = sculptMats[i % sculptMats.length];
       const mesh = new THREE.Mesh(geo, mat);
       const scale = 0.62 + ((i * 37) % 100) / 145;
       mesh.scale.setScalar(scale);
-      mesh.position.set(hx, hy, z);
+      mesh.position.copy(initHome);
       mesh.rotation.set(i * 0.7, i * 1.1, i * 0.4);
       sculptGroup.add(mesh);
 
       bodies.push({
         mesh,
-        home: new THREE.Vector3(hx, hy, z),
-        pos: new THREE.Vector3(hx, hy, z),
+        pos: initHome.clone(),
         vel: new THREE.Vector3(0, 0, 0),
         rotVel: new THREE.Vector3(
           (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 5) * 0.08),
@@ -333,11 +598,12 @@ export default function LusionWebGLStage({
         radius: 0.46 * scale,
         phase: i * 0.65,
         orbitSpeed: 0.22 + (i % 4) * 0.06,
+        index: i,
       });
     }
     scene.add(sculptGroup);
 
-    // 4. Real 3D Extruded Physical Tarot Monolith Gallery Arc
+    // 4. Real 3D Extruded Physical Tarot Monolith Gallery Arc (smoothly fades/scales across presets!)
     const cardGroup = new THREE.Group();
     const cardMeshes: THREE.Mesh[] = [];
     const cardEdgeMat = new THREE.MeshPhysicalMaterial({
@@ -366,6 +632,8 @@ export default function LusionWebGLStage({
       metalness: 0.18,
       clearcoat: 0.75,
       clearcoatRoughness: 0.14,
+      transparent: true,
+      opacity: 1,
     });
 
     const cardGeo = new THREE.BoxGeometry(2.52, 3.78, 0.085);
@@ -381,10 +649,11 @@ export default function LusionWebGLStage({
         clearcoat: 0.85,
         clearcoatRoughness: 0.1,
         envMapIntensity: 1.15,
+        transparent: true,
+        opacity: 1,
       });
       cardFrontMats.push(frontMat);
 
-      // BoxGeometry faces: +x, -x, +y, -y, +z (front), -z (back)
       const mesh = new THREE.Mesh(cardGeo, [
         cardEdgeMat,
         cardEdgeMat,
@@ -399,7 +668,7 @@ export default function LusionWebGLStage({
     });
     scene.add(cardGroup);
 
-    // Interactive State (Pointer, Drag Orbit, Raycasting, Shockwave)
+    // Interactive Pointer, Drag Orbit, Raycasting & Shockwave State
     const pointerNdc = new THREE.Vector2(0.18, 0);
     const pointerUv = new THREE.Vector2(0.59, 0.5);
     const pointerWorld = new THREE.Vector3(1.5, 0, 1.5);
@@ -414,18 +683,20 @@ export default function LusionWebGLStage({
     let dragMoved = false;
     let hoveredSlot = -1;
     let currentFlip = 0;
+    let cardPresence = propsRef.current.preset === 'oracle' || propsRef.current.preset === 'landing' ? 1 : 0;
 
-    const triggerShock = (nx = pointerUv.x, ny = pointerUv.y) => {
-      shockStrength = 1.0;
+    const triggerShock = (nx = pointerUv.x, ny = pointerUv.y, gentle = false) => {
+      shockStrength = gentle ? 0.55 : 1.0;
       fluidUniforms.uShockPos.value.set(nx, 1 - ny);
       const origin = new THREE.Vector3((nx - 0.5) * 12, (0.5 - ny) * 7, 0.5);
+      const impulse = gentle ? 0.16 : 0.34;
       for (const b of bodies) {
         const dir = b.pos.clone().sub(origin);
         const dist = Math.max(0.6, dir.length());
         dir.normalize();
-        b.vel.addScaledVector(dir, 0.34 / Math.sqrt(dist));
-        b.rotVel.x += (Math.random() - 0.5) * 2.4;
-        b.rotVel.y += (Math.random() - 0.5) * 2.4;
+        b.vel.addScaledVector(dir, impulse / Math.sqrt(dist));
+        b.rotVel.x += (Math.random() - 0.5) * (gentle ? 1.3 : 2.4);
+        b.rotVel.y += (Math.random() - 0.5) * (gentle ? 1.3 : 2.4);
       }
     };
     triggerShockRef.current = triggerShock;
@@ -433,6 +704,13 @@ export default function LusionWebGLStage({
     const isInteractiveDomTarget = (target: EventTarget | null) => {
       const el = target as HTMLElement | null;
       return Boolean(el?.closest?.('button, a, input, textarea, select, summary, [role="dialog"], [data-pet-interactive]'));
+    };
+
+    const isCardStageInteractive = () => {
+      const p = propsRef.current.preset;
+      if (p === 'oracle') return true;
+      if (p === 'landing') return propsRef.current.scrollProgress < 0.36;
+      return false;
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -446,13 +724,13 @@ export default function LusionWebGLStage({
       raycaster.setFromCamera(pointerNdc, camera);
       raycaster.ray.intersectPlane(dragPlane, pointerWorld);
 
-      if (isDragging && propsRef.current.mode === 'stage') {
+      if (isDragging && isCardStageInteractive()) {
         const dx = event.clientX - dragStartX;
         if (Math.abs(dx) > 6) dragMoved = true;
         dragOffset = -dx / 240;
       }
 
-      if (propsRef.current.mode === 'stage' && !isInteractiveDomTarget(event.target)) {
+      if (isCardStageInteractive() && !isInteractiveDomTarget(event.target)) {
         const hits = raycaster.intersectObjects(cardMeshes, false);
         if (hits.length > 0) {
           const hitSlot = hits[0].object.userData.slotIdx as number;
@@ -471,8 +749,8 @@ export default function LusionWebGLStage({
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       if (isInteractiveDomTarget(event.target)) return;
-      if (propsRef.current.mode !== 'stage') {
-        triggerShock(pointerUv.x, pointerUv.y);
+      if (!isCardStageInteractive()) {
+        triggerShock(pointerUv.x, pointerUv.y, false);
         return;
       }
       isDragging = true;
@@ -496,12 +774,12 @@ export default function LusionWebGLStage({
           const hitSlot = hits[0].object.userData.slotIdx as number;
           if (hitSlot === propsRef.current.activeSlot) {
             flipTargetRef.current = flipTargetRef.current === 0 ? Math.PI : 0;
-            triggerShock(pointerUv.x, pointerUv.y);
+            triggerShock(pointerUv.x, pointerUv.y, false);
           } else {
             propsRef.current.onSlotChange?.(hitSlot);
           }
         } else {
-          triggerShock(pointerUv.x, pointerUv.y);
+          triggerShock(pointerUv.x, pointerUv.y, false);
         }
       }
       dragOffset = 0;
@@ -527,57 +805,117 @@ export default function LusionWebGLStage({
     let rafId = 0;
     let lastTime = performance.now();
     const tmpDelta = new THREE.Vector3();
+    const tmpTargetHome = new THREE.Vector3();
+    const targetBaseVec = new THREE.Vector3();
+    const targetMidVec = new THREE.Vector3();
+    const targetAccentVec = new THREE.Vector3();
+    const targetAccentColor = new THREE.Color();
+    const targetRingColor = new THREE.Color();
+    const targetCam = new THREE.Vector3();
 
     const animate = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const t = now * 0.001;
-      const isDark = propsRef.current.theme === 'dark';
-      const isStage = propsRef.current.mode === 'stage';
+
+      const { preset: curPreset, theme: curTheme, scrollProgress: curScroll, desktopArcOffsetX: offsetX } = propsRef.current;
+      const isDark = curTheme === 'dark';
       const isWide = (container.clientWidth || window.innerWidth) >= 1024;
 
-      // Smooth theme interpolation for GLSL fluid shader & studio rig
-      const targetDark = isDark ? 1.0 : 0.0;
-      fluidUniforms.uDark.value += (targetDark - fluidUniforms.uDark.value) * 0.08;
+      // Resolve world visual targets (on Landing, blend smoothly into Explore violet mid-scroll!)
+      const baseSpec = WORLD_SPECS[curPreset] ?? WORLD_SPECS.oracle;
+      const midScrollBlend = curPreset === 'landing' ? Math.sin(Math.min(1, curScroll) * Math.PI) : 0;
+      const altSpec = WORLD_SPECS.explore;
+
+      const pickTriple = (
+        a: [number, number, number],
+        b: [number, number, number],
+        out: THREE.Vector3,
+      ) => {
+        out.set(
+          THREE.MathUtils.lerp(a[0], b[0], midScrollBlend),
+          THREE.MathUtils.lerp(a[1], b[1], midScrollBlend),
+          THREE.MathUtils.lerp(a[2], b[2], midScrollBlend),
+        );
+      };
+
+      pickTriple(isDark ? baseSpec.darkBase : baseSpec.lightBase, isDark ? altSpec.darkBase : altSpec.lightBase, targetBaseVec);
+      pickTriple(isDark ? baseSpec.darkMid : baseSpec.lightMid, isDark ? altSpec.darkMid : altSpec.lightMid, targetMidVec);
+      pickTriple(isDark ? baseSpec.darkAccent : baseSpec.lightAccent, isDark ? altSpec.darkAccent : altSpec.lightAccent, targetAccentVec);
+
+      // Smooth Lusion cross-fade lerp (~0.8–1.1s silky organic color transition!)
+      const colorLerp = 0.065;
+      fluidUniforms.uColorBase.value.lerp(targetBaseVec, colorLerp);
+      fluidUniforms.uColorMid.value.lerp(targetMidVec, colorLerp);
+      fluidUniforms.uColorAccent.value.lerp(targetAccentVec, colorLerp);
+      fluidUniforms.uAccentStrength.value += (baseSpec.accentIntensity - fluidUniforms.uAccentStrength.value) * 0.06;
+      fluidUniforms.uWaveScale.value += (baseSpec.speedMult - fluidUniforms.uWaveScale.value) * 0.05;
       fluidUniforms.uTime.value = t;
       fluidUniforms.uPointer.value.lerp(new THREE.Vector2(pointerUv.x, 1 - pointerUv.y), 0.08);
+
       shockStrength = Math.max(0, shockStrength - dt * 1.45);
       fluidUniforms.uShock.value = shockStrength;
 
-      // Dynamic lighting tuning
-      ambient.intensity = isDark ? 0.52 : 0.92;
-      keyLight.intensity = isDark ? 2.15 : 2.55;
-      cobaltRim.intensity = isDark ? 3.2 : 1.7;
+      transitionWaveRef.current = Math.max(0, transitionWaveRef.current - dt * 1.35);
+      fluidUniforms.uTransition.value = transitionWaveRef.current;
+
+      // Cross-fade 3D glossy sculpture tint, orbital rings, and dynamic rim lights per chapter
+      targetAccentColor.set(baseSpec.accentHex).lerp(new THREE.Color(altSpec.accentHex), midScrollBlend);
+      targetRingColor.set(baseSpec.ringHex).lerp(new THREE.Color(altSpec.ringHex), midScrollBlend);
+      accentSculptMat.color.lerp(targetAccentColor, 0.055);
+      ringMat1.color.lerp(targetRingColor, 0.055);
+      rimLight.color.lerp(targetAccentColor, 0.055);
+      ptrLight.color.lerp(targetRingColor, 0.065);
+
+      ambient.intensity += ((isDark ? 0.52 : 0.92) - ambient.intensity) * 0.08;
+      keyLight.intensity += ((isDark ? 2.15 : 2.55) - keyLight.intensity) * 0.08;
+      rimLight.intensity += ((isDark ? 3.2 : 1.7) * baseSpec.accentIntensity - rimLight.intensity) * 0.08;
       ptrLight.position.lerp(new THREE.Vector3(pointerWorld.x, pointerWorld.y, 5.2), 0.1);
-      ptrLight.intensity = isDark ? 18 + shockStrength * 14 : 9 + shockStrength * 10;
+      ptrLight.intensity = (isDark ? 17 : 9) * baseSpec.accentIntensity + shockStrength * 12;
 
-      // Subtle camera parallax following pointer
-      const targetCamX = pointerNdc.x * 0.42;
-      const targetCamY = pointerNdc.y * 0.28;
-      camera.position.x += (targetCamX - camera.position.x) * 0.05;
-      camera.position.y += (targetCamY - camera.position.y) * 0.05;
-      camera.lookAt(0, 0, 0);
+      // Smooth 3D camera choreography across scenes & Landing scroll
+      const scrollCamZ = curPreset === 'landing' ? Math.sin(curScroll * Math.PI) * 1.6 : 0;
+      const scrollCamY = curPreset === 'landing' ? -curScroll * 1.25 : 0;
+      targetCam.set(
+        baseSpec.camPos[0] + pointerNdc.x * 0.44,
+        baseSpec.camPos[1] + scrollCamY + pointerNdc.y * 0.3,
+        baseSpec.camPos[2] + scrollCamZ,
+      );
+      camera.position.lerp(targetCam, 0.055);
+      camera.lookAt(0, scrollCamY * 0.35, 0);
 
-      // Rotate sculptural orbital rings
-      const arcCenterX = isStage && isWide ? propsRef.current.desktopArcOffsetX : 0;
-      orbitalGroup.position.x += (arcCenterX - orbitalGroup.position.x) * 0.06;
-      ring1.rotation.z = 0.15 + t * 0.08;
-      ring1.rotation.x = 1.12 + pointerNdc.y * 0.18;
-      ring2.rotation.z = -0.35 - t * 0.11;
+      // Rotate sculptural orbital rings & smoothly shift to active scene center
+      const showCardsTarget =
+        curPreset === 'oracle'
+          ? 1
+          : curPreset === 'landing'
+            ? Math.max(0, 1 - curScroll * 2.55)
+            : 0;
+      cardPresence += (showCardsTarget - cardPresence) * 0.095;
+
+      const arcCenterX = showCardsTarget > 0.25 && isWide ? offsetX : 0;
+      orbitalGroup.position.x += (arcCenterX - orbitalGroup.position.x) * 0.055;
+      orbitalGroup.rotation.y += dt * 0.09 * baseSpec.speedMult;
+      ring1.rotation.z = 0.15 + t * 0.08 * baseSpec.speedMult;
+      ring1.rotation.x = 1.12 + pointerNdc.y * 0.18 + midScrollBlend * 0.4;
+      ring2.rotation.z = -0.35 - t * 0.11 * baseSpec.speedMult;
       ring2.rotation.y = 0.52 + pointerNdc.x * 0.22;
 
-      // Update 22 Glossy 3D Sculptural Physics Bodies
+      // Update 22 Glossy 3D Sculptural Physics Bodies morphing smoothly into active chapter formation
       const count = bodies.length;
       for (let i = 0; i < count; i += 1) {
         const b = bodies[i];
-        const driftX = Math.cos(t * b.orbitSpeed + b.phase) * 0.45;
-        const driftY = Math.sin(t * (b.orbitSpeed * 1.15) + b.phase) * 0.38;
-        const driftZ = Math.sin(t * 0.35 + b.phase) * 0.4;
+        computeFormationHome(curPreset, i, count, t, curScroll, tmpTargetHome);
 
-        // Spring pull back to organic orbital anchor
-        b.vel.x += (b.home.x + driftX - b.pos.x) * 0.022;
-        b.vel.y += (b.home.y + driftY - b.pos.y) * 0.022;
-        b.vel.z += (b.home.z + driftZ - b.pos.z) * 0.022;
+        const driftAmp = baseSpec.speedMult;
+        const driftX = Math.cos(t * b.orbitSpeed * driftAmp + b.phase) * 0.36;
+        const driftY = Math.sin(t * b.orbitSpeed * 1.15 * driftAmp + b.phase) * 0.3;
+        const driftZ = Math.sin(t * 0.35 + b.phase) * 0.34;
+
+        // Smooth spring morph toward the active page's 3D formation
+        b.vel.x += (tmpTargetHome.x + driftX - b.pos.x) * 0.024;
+        b.vel.y += (tmpTargetHome.y + driftY - b.pos.y) * 0.024;
+        b.vel.z += (tmpTargetHome.z + driftZ - b.pos.z) * 0.024;
 
         // Real 3D Pointer Repulsion Field
         tmpDelta.copy(b.pos).sub(pointerWorld);
@@ -599,41 +937,47 @@ export default function LusionWebGLStage({
           const d = tmpDelta.length();
           const minDist = b.radius + other.radius + 0.14;
           if (d < minDist && d > 0.001) {
-            const push = (minDist - d) * 0.06;
+            const push = (minDist - d) * 0.055;
             tmpDelta.normalize();
             b.vel.addScaledVector(tmpDelta, push);
             other.vel.addScaledVector(tmpDelta, -push);
           }
         }
 
-        // Damping & integration
-        b.vel.multiplyScalar(0.91);
+        b.vel.multiplyScalar(0.9);
         b.pos.add(b.vel);
         b.mesh.position.copy(b.pos);
 
         b.rotVel.multiplyScalar(0.975);
-        b.mesh.rotation.x += (b.rotVel.x + 0.25) * dt;
-        b.mesh.rotation.y += (b.rotVel.y + 0.32) * dt;
+        b.mesh.rotation.x += (b.rotVel.x + 0.24 * baseSpec.speedMult) * dt;
+        b.mesh.rotation.y += (b.rotVel.y + 0.3 * baseSpec.speedMult) * dt;
         b.mesh.rotation.z += b.rotVel.z * dt;
       }
 
-      // Update 7 Real 3D Physical Tarot Monolith Cards
-      cardGroup.visible = isStage;
-      if (isStage) {
+      // Smooth fade/scale/glide for the 7 Real 3D Physical Tarot Monoliths
+      const cardsVisible = cardPresence > 0.015;
+      cardGroup.visible = cardsVisible;
+      if (cardsVisible) {
         const total = cardMeshes.length;
-        // Shortest circular interpolation toward target slot
         let diff = propsRef.current.activeSlot - currentArcSlot;
         while (diff > total / 2) diff -= total;
         while (diff < -total / 2) diff += total;
         currentArcSlot += (diff + dragOffset) * 0.11;
         currentFlip += (flipTargetRef.current - currentFlip) * 0.12;
 
-        const baseScale = isWide ? 0.96 : 0.64;
-        const arcOffsetY = isWide ? 0.16 : 1.78;
-        cardGroup.position.x += (arcCenterX - cardGroup.position.x) * 0.1;
-        cardGroup.position.y += (arcOffsetY - cardGroup.position.y) * 0.1;
+        const baseScale = (isWide ? 0.96 : 0.64) * (0.55 + 0.45 * cardPresence);
+        const exitLiftY = (1 - cardPresence) * 2.4;
+        const exitBackZ = -(1 - cardPresence) * 3.8;
+        const arcOffsetY = (isWide ? 0.16 : 1.78) + exitLiftY;
 
+        cardGroup.position.x += (arcCenterX - cardGroup.position.x) * 0.1;
+        cardGroup.position.y += (arcOffsetY - cardGroup.position.y) * 0.12;
+        cardGroup.position.z += (exitBackZ - cardGroup.position.z) * 0.12;
+
+        // Smooth material fade-in / fade-out
+        cardBackMat.opacity = cardPresence;
         for (let i = 0; i < total; i += 1) {
+          cardFrontMats[i].opacity = cardPresence;
           const mesh = cardMeshes[i];
           let rel = i - currentArcSlot;
           while (rel > total / 2) rel -= total;
@@ -641,7 +985,7 @@ export default function LusionWebGLStage({
 
           const absRel = Math.abs(rel);
           const isCenter = absRel < 0.45;
-          const isHovered = hoveredSlot === i;
+          const isHovered = hoveredSlot === i && cardPresence > 0.6;
 
           const tx = rel * (isWide ? 1.78 : 1.38);
           const ty = -absRel * absRel * 0.16 + Math.sin(t * 1.45 + i) * 0.07 + (isHovered ? 0.14 : 0);
@@ -653,6 +997,7 @@ export default function LusionWebGLStage({
 
           const targetRotY =
             -rel * 0.52 +
+            (1 - cardPresence) * 0.65 +
             (isCenter ? currentFlip + pointerNdc.x * 0.22 : pointerNdc.x * 0.08);
           const targetRotX = isCenter ? -pointerNdc.y * 0.16 : -pointerNdc.y * 0.06;
           const targetRotZ = -rel * 0.08;
@@ -717,12 +1062,14 @@ export default function LusionWebGLStage({
     );
   }
 
+  const interactiveStage = preset === 'oracle' || (preset === 'landing' && scrollProgress < 0.36);
+
   return (
     <div
       ref={hostRef}
-      aria-label={mode === 'stage' ? '三维交互雕塑塔罗画布，可拖拽旋转或点击翻转' : undefined}
-      aria-hidden={mode === 'ambient' ? true : undefined}
-      className={`fixed inset-0 h-full w-full ${mode === 'stage' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
+      aria-label={interactiveStage ? '三维交互雕塑塔罗画布，可拖拽旋转或点击翻转' : undefined}
+      aria-hidden={!interactiveStage ? true : undefined}
+      className={`fixed inset-0 h-full w-full ${interactiveStage ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
     />
   );
 }

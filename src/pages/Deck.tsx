@@ -30,11 +30,16 @@ export default function Deck() {
           action={<Link to="/app" className="rail-button-secondary">返回抽牌</Link>}
         />
         <div className="rail-deck-grid">
-          {TAROT_CARDS.map((item) => (
-            <button
+          {TAROT_CARDS.map((item, idx) => (
+            <motion.button
               key={item.index}
               type="button"
+              data-cursor="VIEW"
               className="rail-deck-card group"
+              initial={reduceMotion ? false : { opacity: 0, y: 24, filter: 'blur(5px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: reduceMotion ? 0 : 0.48, delay: (idx % 4) * 0.06, ease: MOTION_EASE }}
               onClick={() => setSelected(item.index)}
               aria-label={`查看${item.name}牌面`}
             >
@@ -55,7 +60,7 @@ export default function Deck() {
                 <span className="font-semibold tracking-[-0.01em] text-apple-text">{item.name}</span>
                 <span className="font-mono text-xs text-[var(--lusion-cobalt)]">{ROMAN_NUMERALS[item.index]}</span>
               </span>
-            </button>
+            </motion.button>
           ))}
         </div>
 

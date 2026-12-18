@@ -1,10 +1,13 @@
 import React, { Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Moon, Rotate3d, Sparkles, Sun } from 'lucide-react';
 import { markLandingIntroSeen } from '../lib/landingIntro';
 import { TAROT_CARDS } from '../lib/tarotDeck';
 import { useAppContext } from '../store';
+import { MOTION_EASE } from '../lib/uiMotion';
 import LusionCursor from '../components/LusionCursor';
+import LusionIntroCurtain from '../components/LusionIntroCurtain';
 import LusionRollingText from '../components/LusionRollingText';
 import { LUSION_ROMAN_NUMERALS, LUSION_SHOWCASE_INDICES } from '../components/LusionWebGLStage';
 
@@ -34,33 +37,60 @@ const ritualChapters = [
 export default function Landing() {
   const navigate = useNavigate();
   const { theme, setTheme } = useAppContext();
+  const reducedMotion = useReducedMotion();
   const [stageSlot, setStageSlot] = useState(0);
   const [flipSignal, setFlipSignal] = useState(0);
   const [burstSignal, setBurstSignal] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   const enterRoute = React.useCallback((target = '/app') => {
     markLandingIntroSeen();
     navigate(target);
   }, [navigate]);
 
+  const handleScroll = (event: React.UIEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+    const next = Math.max(0, Math.min(1, el.scrollTop / maxScroll));
+    setScrollProgress(next);
+  };
+
   const totalSlots = LUSION_SHOWCASE_INDICES.length;
   const cardIndex = LUSION_SHOWCASE_INDICES[stageSlot % totalSlots];
   const activeCard = TAROT_CARDS[cardIndex] ?? TAROT_CARDS[17];
   const activeRoman = LUSION_ROMAN_NUMERALS[activeCard.index] ?? 'XVII';
 
+  const scrollStageLabel =
+    scrollProgress < 0.32 ? '01 · 钴蓝神谕' : scrollProgress < 0.72 ? '02 · 紫靛星涡' : '03 · 终章绽放';
+
   return (
-    <main className="relative h-full overflow-y-auto bg-transparent font-sans text-apple-text">
+    <main onScroll={handleScroll} className="relative h-full overflow-y-auto bg-transparent font-sans text-apple-text">
+      <LusionIntroCurtain />
       <LusionCursor />
       <Suspense fallback={null}>
         <LusionWebGLStage
-          mode="stage"
+          preset="landing"
           activeSlot={stageSlot}
           onSlotChange={setStageSlot}
           flipSignal={flipSignal}
           burstSignal={burstSignal}
+          scrollProgress={scrollProgress}
           desktopArcOffsetX={2.28}
         />
       </Suspense>
+
+      {/* Lusion Right-Edge Scroll Progress & Live 3D Scene Morph Rail */}
+      <aside aria-hidden="true" className="lusion-scroll-rail">
+        <span className="font-mono text-[10px] tracking-[0.14em] text-apple-text-muted">
+          {String(Math.round(scrollProgress * 100)).padStart(2, '0')}%
+        </span>
+        <div className="lusion-scroll-track">
+          <div className="lusion-scroll-fill" style={{ transform: `scaleY(${Math.max(0.08, scrollProgress)})` }} />
+        </div>
+        <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--lusion-cobalt)] [writing-mode:vertical-rl]">
+          {scrollStageLabel}
+        </span>
+      </aside>
 
       <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1360px] flex-col px-5 pt-[var(--app-safe-top)] pb-[var(--app-safe-bottom)] sm:px-9 lg:px-12">
         {/* Lusion Floating Header */}
@@ -89,7 +119,6 @@ export default function Landing() {
             </button>
             <button
               type="button"
-              data-cursor="THEME"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               aria-label={`切换至${theme === 'dark' ? '浅色画廊' : '深色暗场'}`}
               className="lusion-icon-pill"
@@ -98,7 +127,6 @@ export default function Landing() {
             </button>
             <button
               type="button"
-              data-cursor="LOGIN"
               onClick={() => enterRoute('/auth?next=/app')}
               className="lusion-menu-pill"
             >
@@ -111,24 +139,42 @@ export default function Landing() {
         {/* Full-Bleed Open 3D Spatial Hero */}
         <section id="top" aria-labelledby="landing-title" className="lusion-spatial-hud py-6 lg:py-8">
           <div className="lusion-spatial-hud-left">
-            <div className="lusion-eyebrow-pill">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.5, delay: 0.06, ease: MOTION_EASE }}
+              className="lusion-eyebrow-pill"
+            >
               <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
               <span>WEBGL 3D SCULPTURAL TAROT STUDIO</span>
-            </div>
+            </motion.div>
 
-            <h1
+            <motion.h1
               id="landing-title"
+              initial={reducedMotion ? false : { opacity: 0, y: 24, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: reducedMotion ? 0 : 0.64, delay: 0.14, ease: MOTION_EASE }}
               className="text-balance text-[44px] font-bold leading-[1.06] tracking-[-0.04em] sm:text-[60px] lg:text-[74px]"
             >
               给今天，<br />
               留一点<span className="text-[var(--lusion-cobalt)]">星光</span>。
-            </h1>
+            </motion.h1>
 
-            <p className="max-w-[38ch] text-pretty text-base leading-[1.85] text-apple-text-muted sm:text-[17px]">
-              全屏实时 3D 物理雕塑与二十二张白瓷机甲塔罗。拖拽画面旋转三维牌阵，点击牌面翻转检视，或轻触空间激起引力波纹。
-            </p>
+            <motion.p
+              initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.56, delay: 0.22, ease: MOTION_EASE }}
+              className="max-w-[38ch] text-pretty text-base leading-[1.85] text-apple-text-muted sm:text-[17px]"
+            >
+              全屏实时 3D 物理雕塑与二十二张白瓷机甲塔罗。向下滚动可观看背景 3D 空间随章节实时蜕变，拖拽画面旋转牌阵。
+            </motion.p>
 
-            <div className="mt-2 flex flex-wrap items-center gap-3.5">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.56, delay: 0.3, ease: MOTION_EASE }}
+              className="mt-2 flex flex-wrap items-center gap-3.5"
+            >
               <button
                 type="button"
                 data-cursor="ENTER"
@@ -152,10 +198,10 @@ export default function Landing() {
               >
                 <LusionRollingText text="浏览 22 张图鉴" />
               </button>
-            </div>
+            </motion.div>
 
             <p className="font-mono text-xs tracking-[0.08em] text-apple-text-muted">
-              DRAG TO ORBIT · CLICK CARD TO FLIP 3D · FREE DAILY DRAW
+              SCROLL TO MORPH 3D WORLD · DRAG TO ORBIT · CLICK CARD TO FLIP
             </p>
           </div>
 
@@ -212,9 +258,15 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Sculptural Glass Showcase Chapters */}
-        <section id="ritual" aria-labelledby="ritual-title" className="py-16 sm:py-24">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        {/* Scroll-Revealed Glass Showcase Chapters (3D background morphs to Violet Vortex here!) */}
+        <section id="ritual" aria-labelledby="ritual-title" className="py-20 sm:py-28">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 28, filter: 'blur(6px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: reducedMotion ? 0 : 0.62, ease: MOTION_EASE }}
+            className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+          >
             <div>
               <p className="rail-eyebrow">EXPERIENCE // 交互体验</p>
               <h2 id="ritual-title" className="text-balance text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
@@ -222,14 +274,18 @@ export default function Landing() {
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-apple-text-muted">
-              用真实物理光影与空间深度取代千篇一律的平面列表，让每一次翻牌都有实体质感。
+              每个功能空间都有独立的三维氛围与物理编队，从抽牌、牌库到日记，转场连续渐变无割裂感。
             </p>
-          </div>
+          </motion.div>
 
           <ol className="grid gap-5 md:grid-cols-3">
-            {ritualChapters.map((step) => (
-              <li
+            {ritualChapters.map((step, idx) => (
+              <motion.li
                 key={step.index}
+                initial={reducedMotion ? false : { opacity: 0, y: 32, filter: 'blur(6px)' }}
+                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: reducedMotion ? 0 : 0.56, delay: idx * 0.09, ease: MOTION_EASE }}
                 className="group flex flex-col justify-between rounded-[26px] border border-apple-border bg-[var(--rail-glass-bg)] p-7 shadow-[var(--lusion-surface-shadow)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-[var(--lusion-cobalt)]"
               >
                 <div>
@@ -241,11 +297,17 @@ export default function Landing() {
                   <p className="mt-3 text-sm leading-[1.85] text-apple-text-muted">{step.copy}</p>
                 </div>
                 <div className="mt-8 h-px w-full bg-apple-border transition-colors group-hover:bg-[var(--lusion-cobalt)]" />
-              </li>
+              </motion.li>
             ))}
           </ol>
 
-          <div className="mt-8 grid gap-6 rounded-[30px] border border-[rgb(74_96_255/32%)] bg-[#0c0e1c]/90 p-8 text-[#f4f5fc] shadow-[var(--lusion-card-shadow)] backdrop-blur-2xl sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 32, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: reducedMotion ? 0 : 0.64, ease: MOTION_EASE }}
+            className="mt-10 grid gap-6 rounded-[30px] border border-[rgb(74_96_255/32%)] bg-[#0c0e1c]/90 p-8 text-[#f4f5fc] shadow-[var(--lusion-card-shadow)] backdrop-blur-2xl sm:p-12 md:grid-cols-[1fr_auto] md:items-center"
+          >
             <div>
               <p className="font-mono text-xs tracking-[0.18em] text-[#7a8cff]">START NOW // 进入塔罗空间</p>
               <h2 className="mt-3 text-balance text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
@@ -264,7 +326,7 @@ export default function Landing() {
               <LusionRollingText text="开始今日抽牌" />
               <ArrowRight size={18} aria-hidden="true" />
             </button>
-          </div>
+          </motion.div>
         </section>
 
         <footer className="mt-auto flex flex-col gap-3 border-t border-apple-border py-7 text-xs text-apple-text-muted sm:flex-row sm:items-center sm:justify-between">

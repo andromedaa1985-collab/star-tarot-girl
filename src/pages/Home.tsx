@@ -1,7 +1,8 @@
 import { extractTarotPositions, getCardPositions, tarotImageRotation, isDailyFortuneQuestion, getTodaysDailyReading, drawWithTarotOrientation } from '../lib/tarotPresentation';
 import { autoSyncAccountArchive } from '../components/AccountAutoSync';
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import LusionRollingText from '../components/LusionRollingText';
+import { useLusionStage } from '../components/LusionStageContext';
 import { LUSION_ROMAN_NUMERALS, LUSION_SHOWCASE_INDICES } from '../components/LusionWebGLStage';
 import TarotCardMessage from '../components/TarotCardMessage';
 import { TAROT_CARDS, TAROT_CARD_BACK, TAROT_CARD_INDEX_BY_IMAGE, resolveTarotArtwork } from '../lib/tarotDeck';
@@ -33,8 +34,6 @@ import {
   User,
   X,
 } from 'lucide-react';
-
-const LusionWebGLStage = React.lazy(() => import('../components/LusionWebGLStage'));
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/uiMotion';
 import { useRouteMotionDirection } from '../components/ui/RouteTransition';
@@ -1448,10 +1447,19 @@ export default function Home() {
   const homeToolsRef = useRef<HTMLDetailsElement>(null);
   const [questionInputOpen, setQuestionInputOpen] = useState(false);
   const [selectedSpreadIdx, setSelectedSpreadIdx] = useState(0);
-  const [stageSlot, setStageSlot] = useState(0);
-  const [flipSignal, setFlipSignal] = useState(0);
-  const [burstSignal, setBurstSignal] = useState(0);
+  const {
+    activeSlot: stageSlot,
+    setActiveSlot: setStageSlot,
+    triggerFlip,
+    triggerBurst,
+    setConversationOpen: setStageConversationOpen,
+  } = useLusionStage();
   const [isInternetMode, setIsInternetMode] = useState(false);
+
+  useEffect(() => {
+    setStageConversationOpen(conversationOpen);
+    return () => setStageConversationOpen(false);
+  }, [conversationOpen, setStageConversationOpen]);
   const [showDailyPanel, setShowDailyPanel] = useState(false);
   const [showReadingLog, setShowReadingLog] = useState(false);
   const [showWardrobe, setShowWardrobe] = useState(false);
@@ -3057,18 +3065,6 @@ export default function Home() {
 
   return (
     <div className={clsx('rail-home relative h-full overflow-hidden text-apple-text', conversationOpen && 'rail-home--conversation')}>
-      {/* Full-viewport Real-Time Three.js WebGL 3D Physics & Extruded Tarot Monolith Stage */}
-      <Suspense fallback={null}>
-        <LusionWebGLStage
-          mode={conversationOpen ? 'ambient' : 'stage'}
-          activeSlot={stageSlot}
-          onSlotChange={setStageSlot}
-          flipSignal={flipSignal}
-          burstSignal={burstSignal}
-          desktopArcOffsetX={2.28}
-        />
-      </Suspense>
-
       <header className="rail-home-header">
         {conversationOpen ? (
           <button
@@ -3110,20 +3106,42 @@ export default function Home() {
             >
               {/* Left Floating Spatial HUD (Right 55% stays wide open for live WebGL 3D cards & sculptures) */}
               <div className="lusion-spatial-hud-left">
-                <div className="lusion-eyebrow-pill">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.45, delay: 0.04, ease: MOTION_EASE }}
+                  className="lusion-eyebrow-pill"
+                >
                   <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
                   <span>REAL-TIME 3D ORACLE · MECHA-V1</span>
-                </div>
+                </motion.div>
 
-                <h1 className="lusion-hero-title">
+                <motion.h1
+                  initial={reducedMotion ? false : { opacity: 0, y: 20, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: reducedMotion ? 0 : 0.56, delay: 0.1, ease: MOTION_EASE }}
+                  className="lusion-hero-title"
+                >
                   今天，<br />从<span className="text-[var(--lusion-cobalt)]">一张牌</span>开始
-                </h1>
+                </motion.h1>
 
-                <p className="lusion-hero-sub">
+                <motion.p
+                  initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.52, delay: 0.16, ease: MOTION_EASE }}
+                  className="lusion-hero-sub"
+                >
                   拖拽右侧三维牌阵或点击翻面，轻触空白处激起 3D 雕塑引力波纹。选定牌阵，开启今日专属解读。
-                </p>
+                </motion.p>
 
-                <div className="lusion-spread-grid" role="radiogroup" aria-label="选择塔罗牌阵">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.52, delay: 0.22, ease: MOTION_EASE }}
+                  className="lusion-spread-grid"
+                  role="radiogroup"
+                  aria-label="选择塔罗牌阵"
+                >
                   {LUSION_SPREAD_OPTIONS.map((option, index) => {
                     const active = selectedSpreadIdx === index;
                     return (
@@ -3146,9 +3164,14 @@ export default function Home() {
                       </button>
                     );
                   })}
-                </div>
+                </motion.div>
 
-                <div className="flex flex-col gap-3 pt-1">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.52, delay: 0.28, ease: MOTION_EASE }}
+                  className="flex flex-col gap-3 pt-1"
+                >
                   <button
                     type="button"
                     data-cursor="DRAW"
@@ -3209,7 +3232,7 @@ export default function Home() {
                       {composer}
                     </motion.div>
                   )}
-                </div>
+                </motion.div>
               </div>
 
               {/* Mobile vertical spacer so the 3D cards shine clearly above the dock */}
@@ -3234,7 +3257,7 @@ export default function Home() {
                     <button
                       type="button"
                       data-cursor="FLIP"
-                      onClick={() => setFlipSignal((n) => n + 1)}
+                      onClick={triggerFlip}
                       className="lusion-chip-action"
                     >
                       <Rotate3d size={14} aria-hidden="true" />
@@ -3243,7 +3266,7 @@ export default function Home() {
                     <button
                       type="button"
                       data-cursor="BURST"
-                      onClick={() => setBurstSignal((n) => n + 1)}
+                      onClick={triggerBurst}
                       className="lusion-chip-action"
                     >
                       <Sparkles size={13} aria-hidden="true" />
