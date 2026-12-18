@@ -2,7 +2,9 @@ import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2, Mail, Moon, Sun, UserRound } from 'lucide-react';
 import { TAROT_CARDS, resolveTarotArtwork } from '../lib/tarotDeck';
-import LusionFieldCanvas from '../components/LusionFieldCanvas';
+import LusionCursor from '../components/LusionCursor';
+
+const LusionWebGLStage = React.lazy(() => import('../components/LusionWebGLStage'));
 import { beginAccountTransitionSafely, getStoredAccountSession, loginAccount, refreshAccountSession, registerAccount } from '../lib/accountClient';
 import { activateAccountWorkspace, logoutAccountWorkspace } from '../lib/accountWorkspace';
 import { createAuthSessionState, resolveAuthSessionVerification } from '../lib/authRecovery';
@@ -112,8 +114,11 @@ export default function Auth() {
   const switchMode = (nextMode: AuthMode) => { setMode(nextMode); setNotice(null); };
 
   return (
-    <main className="relative h-full overflow-y-auto bg-apple-bg px-5 pt-[calc(20px+var(--app-safe-top))] pb-[calc(20px+var(--app-safe-bottom))] font-sans text-apple-text sm:px-8">
-      <LusionFieldCanvas />
+    <main className="relative h-full overflow-y-auto bg-transparent px-5 pt-[calc(20px+var(--app-safe-top))] pb-[calc(20px+var(--app-safe-bottom))] font-sans text-apple-text sm:px-8">
+      <LusionCursor />
+      <React.Suspense fallback={null}>
+        <LusionWebGLStage mode="ambient" />
+      </React.Suspense>
       <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-40px)] w-full max-w-5xl flex-col">
         <nav aria-label="账户导航" className="flex items-center justify-between gap-4">
           <button type="button" onClick={() => navigate('/')} className="lusion-menu-pill"><ArrowLeft size={16} aria-hidden="true" />返回首页</button>

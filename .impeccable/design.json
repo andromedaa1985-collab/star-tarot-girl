@@ -1,30 +1,27 @@
 {
-  "name": "Tarot Girl — Lusion Sculptural Kinetic Studio",
-  "lineage": "Lusion v3 (lusion.co) real-time kinetic canvas + 3D sculptural card physics + electric cobalt over ice-alabaster/obsidian",
+  "name": "Tarot Girl — Lusion Real-Time 3D WebGL Studio",
+  "lineage": "Lusion v3 (lusion.co) Three.js WebGL PBR physics swarm + GLSL fluid shader + extruded 3D tarot monolith arc + magnetic reactive cursor",
+  "defaultTheme": "dark",
+  "engine": {
+    "renderer": "Three.js WebGLRenderer + RoomEnvironment PMREM HDR",
+    "sculptBodies": 22,
+    "tarotMonoliths": 7,
+    "shader": "GLSL fluid silk-plasma backplane with pointer wake & shockwave ring"
+  },
   "tokens": {
-    "light": {
-      "bg": "#f0f1fa",
-      "surface": "#ffffff",
-      "surfaceHover": "#e6e8f6",
-      "ink": "#0b0d14",
-      "muted": "#585d72",
-      "cobalt": "#1a2ffb"
-    },
     "dark": {
       "bg": "#07080e",
       "surface": "#10121d",
-      "surfaceHover": "#171a29",
       "ink": "#eef0fb",
       "muted": "#8f95b2",
       "cobalt": "#4a60ff"
     },
-    "radius": {
-      "portal": "24px",
-      "stage": "28px",
-      "pill": "999px"
-    },
-    "motion": {
-      "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+    "light": {
+      "bg": "#f0f1fa",
+      "surface": "#ffffff",
+      "ink": "#0b0d14",
+      "muted": "#585d72",
+      "cobalt": "#1a2ffb"
     }
   }
 }

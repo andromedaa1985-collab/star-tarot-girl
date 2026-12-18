@@ -19,19 +19,19 @@
   --app-surface-hover: #e6e8f6;
   --app-border: rgb(11 13 20 / 9%);
   --app-text: #0b0d14;
-  --app-text-muted: #585d72;
+  --app-text-muted: #3c4257;
   --app-accent: #1a2ffb;
   --app-gold: #1a2ffb;
   --app-shell-bg: #f0f1fa;
   --app-shell-image: none;
   --app-stage-bg: #0b0d14;
-  --app-dock-bg: rgb(255 255 255 / 86%);
+  --app-dock-bg: rgb(255 255 255 / 90%);
   --app-dock-shadow: 0 18px 44px -14px rgb(11 13 20 / 16%);
   --app-dock-wash: transparent;
 
   --rail-accent-soft: rgb(26 47 251 / 8%);
-  --rail-glass-bg: rgb(255 255 255 / 78%);
-  --rail-reading-bg: rgb(255 255 255 / 92%);
+  --rail-glass-bg: rgb(255 255 255 / 88%);
+  --rail-reading-bg: rgb(255 255 255 / 95%);
   --rail-glass-border: rgb(11 13 20 / 9%);
   --rail-glass-highlight: rgb(255 255 255 / 92%);
   --rail-glass-filter: blur(20px) saturate(140%);
@@ -44,28 +44,28 @@
 .dark {
   color-scheme: dark;
   --lusion-cobalt: #4a60ff;
-  --lusion-cobalt-soft: rgb(74 96 255 / 16%);
+  --lusion-cobalt-soft: rgb(74 96 255 / 18%);
   --lusion-ink: #eef0fb;
   --lusion-surface-shadow: 0 28px 72px -20px rgb(0 0 0 / 62%), 0 2px 10px rgb(0 0 0 / 32%);
   --lusion-card-shadow: 0 42px 92px -20px rgb(0 0 0 / 78%), 0 10px 28px -8px rgb(26 47 251 / 18%);
 
-  --app-bg: #07080e;
-  --app-surface: #10121d;
-  --app-surface-hover: #171a29;
-  --app-border: rgb(238 240 251 / 10%);
-  --app-text: #eef0fb;
-  --app-text-muted: #8f95b2;
-  --app-accent: #5268ff;
-  --app-gold: #788bff;
-  --app-shell-bg: #07080e;
+  --app-bg: #060811;
+  --app-surface: #0e111e;
+  --app-surface-hover: #161a2c;
+  --app-border: rgb(238 240 251 / 13%);
+  --app-text: #f3f5ff;
+  --app-text-muted: #b0b7d4;
+  --app-accent: #5a70ff;
+  --app-gold: #8093ff;
+  --app-shell-bg: #060811;
   --app-shell-image: none;
   --app-stage-bg: #0c0e17;
-  --app-dock-bg: rgb(16 18 29 / 84%);
+  --app-dock-bg: rgb(14 17 30 / 88%);
   --app-dock-shadow: 0 22px 54px rgb(0 0 0 / 60%);
 
-  --rail-accent-soft: rgb(74 96 255 / 14%);
-  --rail-glass-bg: rgb(16 18 29 / 76%);
-  --rail-reading-bg: rgb(16 18 29 / 94%);
+  --rail-accent-soft: rgb(74 96 255 / 16%);
+  --rail-glass-bg: rgb(12 15 27 / 82%);
+  --rail-reading-bg: rgb(14 17 30 / 95%);
   --rail-glass-border: rgb(238 240 251 / 10%);
   --rail-glass-highlight: rgb(238 240 251 / 6%);
   --rail-glass-filter: blur(20px) saturate(135%);
@@ -110,7 +110,7 @@ button, a {
   height: 100dvh;
   width: 100%;
   padding-top: var(--app-safe-top);
-  background-color: var(--app-bg);
+  background-color: transparent;
   color: var(--app-text);
   position: relative;
   overflow: hidden;
@@ -356,6 +356,216 @@ button, a {
 .rail-nav-label {
   position: relative;
   z-index: 1;
+}
+
+/* ==========================================================================
+   LUSION REACTIVE MAGNETIC CURSOR & ROLLING SPLIT-TEXT
+   ========================================================================== */
+
+.lusion-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(26 47 251 / 55%);
+  background: rgb(26 47 251 / 5%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 240ms var(--lusion-ease), height 240ms var(--lusion-ease), background-color 220ms var(--lusion-ease), border-color 220ms var(--lusion-ease);
+}
+
+.lusion-cursor-ring--pill {
+  width: auto;
+  min-width: 78px;
+  height: 32px;
+  padding: 0 14px;
+  background: var(--lusion-cobalt);
+  border-color: var(--lusion-cobalt);
+  box-shadow: 0 12px 28px -8px rgb(26 47 251 / 58%);
+}
+
+.lusion-cursor-ring--pressed {
+  scale: 0.88;
+}
+
+.lusion-cursor-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.lusion-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lusion-cobalt);
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+/* Lusion vertical rolling text animation */
+.lusion-roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+.lusion-roll-primary,
+.lusion-roll-clone {
+  grid-area: 1 / 1;
+  display: inline-block;
+  transition: transform 340ms var(--lusion-ease);
+}
+
+.lusion-roll-clone {
+  transform: translateY(110%);
+}
+
+button:hover > .lusion-roll .lusion-roll-primary,
+button:hover .lusion-roll .lusion-roll-primary,
+a:hover > .lusion-roll .lusion-roll-primary,
+a:hover .lusion-roll .lusion-roll-primary {
+  transform: translateY(-110%);
+}
+
+button:hover > .lusion-roll .lusion-roll-clone,
+button:hover .lusion-roll .lusion-roll-clone,
+a:hover > .lusion-roll .lusion-roll-clone,
+a:hover .lusion-roll .lusion-roll-clone {
+  transform: translateY(0%);
+}
+
+/* Full-bleed Open 3D Stage Spatial HUD */
+.lusion-spatial-hud {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  min-height: calc(100dvh - 156px);
+  pointer-events: none;
+}
+
+.lusion-spatial-hud-left {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  order: 2;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--rail-glass-bg);
+  border: 1px solid var(--app-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.lusion-3d-spacer {
+  min-height: 290px;
+  order: 1;
+  pointer-events: none;
+}
+
+.lusion-spatial-hud-right {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.lusion-spatial-dock {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  border: 1px solid var(--app-border);
+  background: var(--rail-glass-bg);
+  backdrop-filter: var(--rail-glass-filter);
+  -webkit-backdrop-filter: var(--rail-glass-filter);
+  box-shadow: var(--lusion-surface-shadow);
+}
+
+.lusion-chip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  transition: background-color 200ms var(--lusion-ease), color 200ms var(--lusion-ease), border-color 200ms var(--lusion-ease);
+}
+
+.lusion-chip-action:hover {
+  background: var(--lusion-cobalt);
+  border-color: var(--lusion-cobalt);
+  color: #ffffff;
+}
+
+@media (min-width: 1024px) {
+  .lusion-spatial-hud {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) 1fr;
+    align-items: end;
+    gap: 32px;
+    min-height: calc(100dvh - 186px);
+  }
+
+  .lusion-spatial-hud-left {
+    order: 1;
+    align-self: center;
+    padding: 0;
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .lusion-spatial-hud-right {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 14px;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lusion-3d-spacer {
+    display: none;
+  }
+
+  .lusion-spatial-dock {
+    width: min(100%, 490px);
+  }
 }
 
 /* ==========================================================================

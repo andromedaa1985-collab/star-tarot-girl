@@ -1,7 +1,8 @@
 import { extractTarotPositions, getCardPositions, tarotImageRotation, isDailyFortuneQuestion, getTodaysDailyReading, drawWithTarotOrientation } from '../lib/tarotPresentation';
 import { autoSyncAccountArchive } from '../components/AccountAutoSync';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import LusionCardStage from '../components/LusionCardStage';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import LusionRollingText from '../components/LusionRollingText';
+import { LUSION_ROMAN_NUMERALS, LUSION_SHOWCASE_INDICES } from '../components/LusionWebGLStage';
 import TarotCardMessage from '../components/TarotCardMessage';
 import { TAROT_CARDS, TAROT_CARD_BACK, TAROT_CARD_INDEX_BY_IMAGE, resolveTarotArtwork } from '../lib/tarotDeck';
 import { createPortal } from 'react-dom';
@@ -12,6 +13,8 @@ import {
   BookOpen,
   CalendarCheck,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Crown,
   Download,
   Gift,
@@ -21,6 +24,7 @@ import {
   Lock,
   Mic,
   Moon,
+  Rotate3d,
   Send,
   Shirt,
   Sparkles,
@@ -29,6 +33,8 @@ import {
   User,
   X,
 } from 'lucide-react';
+
+const LusionWebGLStage = React.lazy(() => import('../components/LusionWebGLStage'));
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/uiMotion';
 import { useRouteMotionDirection } from '../components/ui/RouteTransition';
@@ -1442,6 +1448,9 @@ export default function Home() {
   const homeToolsRef = useRef<HTMLDetailsElement>(null);
   const [questionInputOpen, setQuestionInputOpen] = useState(false);
   const [selectedSpreadIdx, setSelectedSpreadIdx] = useState(0);
+  const [stageSlot, setStageSlot] = useState(0);
+  const [flipSignal, setFlipSignal] = useState(0);
+  const [burstSignal, setBurstSignal] = useState(0);
   const [isInternetMode, setIsInternetMode] = useState(false);
   const [showDailyPanel, setShowDailyPanel] = useState(false);
   const [showReadingLog, setShowReadingLog] = useState(false);
@@ -3042,13 +3051,29 @@ export default function Home() {
 
   const activeSpread = LUSION_SPREAD_OPTIONS[selectedSpreadIdx] ?? LUSION_SPREAD_OPTIONS[0];
   const todayLabel = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
+  const totalSlots = LUSION_SHOWCASE_INDICES.length;
+  const activeStageCard = TAROT_CARDS[LUSION_SHOWCASE_INDICES[stageSlot % totalSlots]] ?? TAROT_CARDS[17];
+  const activeStageRoman = LUSION_ROMAN_NUMERALS[activeStageCard.index] ?? 'XVII';
 
   return (
     <div className={clsx('rail-home relative h-full overflow-hidden text-apple-text', conversationOpen && 'rail-home--conversation')}>
+      {/* Full-viewport Real-Time Three.js WebGL 3D Physics & Extruded Tarot Monolith Stage */}
+      <Suspense fallback={null}>
+        <LusionWebGLStage
+          mode={conversationOpen ? 'ambient' : 'stage'}
+          activeSlot={stageSlot}
+          onSlotChange={setStageSlot}
+          flipSignal={flipSignal}
+          burstSignal={burstSignal}
+          desktopArcOffsetX={2.28}
+        />
+      </Suspense>
+
       <header className="rail-home-header">
         {conversationOpen ? (
           <button
             type="button"
+            data-cursor="BACK"
             onClick={() => {
               setConversationOpen(false);
               setFollowUpReadingId(null);
@@ -3057,7 +3082,7 @@ export default function Home() {
               scrollRef.current?.scrollTo({ top: 0 });
             }}
           >
-            ‹ 返回今日空间
+            ‹ 返回 3D 空间
           </button>
         ) : (
           <span className="rail-home-label">
@@ -3065,7 +3090,7 @@ export default function Home() {
             <span>{todayLabel} · 能量 {testerActive ? '∞' : energy}</span>
           </span>
         )}
-        <button type="button" onClick={() => setShowReadingLog(true)} className="rail-history-button">
+        <button type="button" data-cursor="LOG" onClick={() => setShowReadingLog(true)} className="rail-history-button">
           <History size={15} aria-hidden="true" />
           <span>牌迹 · {tarotReadings.length}</span>
         </button>
@@ -3077,17 +3102,17 @@ export default function Home() {
 
           {!conversationOpen && (
             <motion.section
-              aria-label="今日三维塔罗互动舞台"
-              className="lusion-home-grid"
+              aria-label="今日三维塔罗实时交互舞台"
+              className="lusion-spatial-hud"
               initial={reducedMotion ? false : { opacity: 0.72, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.standard, ease: MOTION_EASE }}
             >
-              {/* Left Kinetic Control Column */}
-              <div className="lusion-home-copy">
+              {/* Left Floating Spatial HUD (Right 55% stays wide open for live WebGL 3D cards & sculptures) */}
+              <div className="lusion-spatial-hud-left">
                 <div className="lusion-eyebrow-pill">
                   <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
-                  <span>DAILY ORACLE · MECHA-V1 STUDIO</span>
+                  <span>REAL-TIME 3D ORACLE · MECHA-V1</span>
                 </div>
 
                 <h1 className="lusion-hero-title">
@@ -3095,7 +3120,7 @@ export default function Home() {
                 </h1>
 
                 <p className="lusion-hero-sub">
-                  留一点安静时间，听听自己的心事。选择下方牌阵或直接提问，轻划右侧三维牌面可即时预览雕塑大阿卡纳。
+                  拖拽右侧三维牌阵或点击翻面，轻触空白处激起 3D 雕塑引力波纹。选定牌阵，开启今日专属解读。
                 </p>
 
                 <div className="lusion-spread-grid" role="radiogroup" aria-label="选择塔罗牌阵">
@@ -3106,6 +3131,7 @@ export default function Home() {
                         key={option.code}
                         type="button"
                         role="radio"
+                        data-cursor="SELECT"
                         aria-checked={active}
                         data-active={active}
                         disabled={isThinking}
@@ -3125,6 +3151,7 @@ export default function Home() {
                 <div className="flex flex-col gap-3 pt-1">
                   <button
                     type="button"
+                    data-cursor="DRAW"
                     className="lusion-pill-cta w-full"
                     onClick={() => {
                       setFollowUpReadingId(null);
@@ -3134,7 +3161,7 @@ export default function Home() {
                   >
                     <span className="inline-flex items-center gap-3">
                       <span className="lusion-pill-cta-dot" aria-hidden="true" />
-                      <span>{isThinking ? '正在翻牌解读…' : activeSpread.ctaLabel}</span>
+                      <LusionRollingText text={isThinking ? '正在翻牌解读…' : activeSpread.ctaLabel} />
                     </span>
                     <span className="lusion-pill-cta-arrow" aria-hidden="true">
                       <ArrowRight size={16} />
@@ -3144,6 +3171,7 @@ export default function Home() {
                   <div className="flex flex-wrap items-center gap-4 px-1">
                     <button
                       type="button"
+                      data-cursor="ASK"
                       className="inline-flex min-h-10 items-center text-sm font-medium text-apple-text-muted transition-colors hover:text-[var(--lusion-cobalt)]"
                       onClick={() => {
                         setQuestionInputOpen((open) => !open);
@@ -3156,6 +3184,7 @@ export default function Home() {
                     {visibleMessages.length > 0 && (
                       <button
                         type="button"
+                        data-cursor="RESUME"
                         className="inline-flex min-h-10 items-center text-sm font-medium text-apple-text-muted transition-colors hover:text-[var(--lusion-cobalt)]"
                         onClick={() => {
                           setConversationOpen(true);
@@ -3183,13 +3212,63 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right 3D Sculptural Interactive Card Stage */}
-              <div data-pet-stage className="lusion-stage-wrap">
-                <LusionCardStage
-                  compact
-                  captionNote={todayReading ? `今日已抽：${todayReading.cards}` : undefined}
-                />
-                {companionPet(clsx(petStageClass))}
+              {/* Mobile vertical spacer so the 3D cards shine clearly above the dock */}
+              <div className="lusion-3d-spacer" aria-hidden="true" />
+
+              {/* Bottom-Right Live 3D Interaction Dock & Draggable Companion */}
+              <div data-pet-stage className="lusion-spatial-hud-right">
+                <div data-pet-interactive="true" className="pointer-events-auto relative h-[78px] w-[78px] self-end">
+                  {companionPet('relative h-full w-full')}
+                </div>
+
+                <div className="lusion-spatial-dock">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--lusion-cobalt)]">
+                      ARCANA {String(activeStageCard.index).padStart(2, '0')} / 22 · {activeStageRoman} {activeStageCard.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-apple-text-muted">
+                      {todayReading ? `今日已抽：${todayReading.cards}` : activeStageCard.keywords}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-cursor="FLIP"
+                      onClick={() => setFlipSignal((n) => n + 1)}
+                      className="lusion-chip-action"
+                    >
+                      <Rotate3d size={14} aria-hidden="true" />
+                      <span>翻转</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-cursor="BURST"
+                      onClick={() => setBurstSignal((n) => n + 1)}
+                      className="lusion-chip-action"
+                    >
+                      <Sparkles size={13} aria-hidden="true" />
+                      <span>脉冲</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-cursor="PREV"
+                      aria-label="上一张牌"
+                      onClick={() => setStageSlot((s) => (s - 1 + totalSlots) % totalSlots)}
+                      className="lusion-circle-btn"
+                    >
+                      <ChevronLeft size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      data-cursor="NEXT"
+                      aria-label="下一张牌"
+                      onClick={() => setStageSlot((s) => (s + 1) % totalSlots)}
+                      className="lusion-circle-btn"
+                    >
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
               </div>
             </motion.section>
           )}

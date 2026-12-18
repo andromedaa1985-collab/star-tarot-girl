@@ -16,6 +16,7 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) return undefined;
+            if (id.includes('three')) return 'vendor-three';
             if (id.includes('lunar-javascript')) return 'vendor-lunar';
             if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
             if (id.includes('react-router') || id.includes('react-dom') || /[\\/]react[\\/]/.test(id)) {

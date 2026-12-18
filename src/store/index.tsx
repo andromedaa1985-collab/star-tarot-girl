@@ -315,7 +315,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('theme');
     if (saved === 'light' || saved === 'dark') return saved;
-    return 'light';
+    return 'dark';
   });
   const [baziResult, setBaziResult] = useState<any | null>(() => readStoredJson('baziResult', null));
   const [baziFormData, setBaziFormData] = useState<any>(() => {

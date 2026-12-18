@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Sparkles, User, Compass, Book, Layers, Moon, Sun, Settings, X, ArrowUpRight } from 'lucide-react';
 import clsx from 'clsx';
@@ -7,8 +7,11 @@ import { useAppContext } from '../store';
 import { CloudSyncNotice } from './CloudSyncNotice';
 import { WorkspaceStorageNotice } from './WorkspaceStorageNotice';
 import RouteTransition from './ui/RouteTransition';
-import LusionFieldCanvas from './LusionFieldCanvas';
+import LusionCursor from './LusionCursor';
+import LusionRollingText from './LusionRollingText';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/uiMotion';
+
+const LusionWebGLStage = React.lazy(() => import('./LusionWebGLStage'));
 
 interface NavRoute {
   to: string;
@@ -63,17 +66,25 @@ export default function Layout() {
   const { theme, setTheme } = useAppContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const reducedMotion = useReducedMotion();
+  const isHomeRoute = pathname === '/app' || pathname === '/app/';
 
   return (
     <div className="rail-app font-sans">
-      <LusionFieldCanvas />
+      <LusionCursor />
+
+      {/* Home owns the interactive 3D card stage; subpages share one lightweight ambient 3D physics world */}
+      {!isHomeRoute && (
+        <Suspense fallback={null}>
+          <LusionWebGLStage mode="ambient" />
+        </Suspense>
+      )}
 
       {/* Floating Lusion Top Frame Navigation */}
       <header className="lusion-topbar">
-        <Link to="/app" className="lusion-brand">
+        <Link to="/app" className="lusion-brand" data-cursor="HOME">
           <span className="lusion-brand-dot" aria-hidden="true" />
           <span className="lusion-brand-name">塔罗少女</span>
-          <span className="lusion-brand-sub">TAROT GIRL</span>
+          <span className="lusion-brand-sub">TAROT GIRL · 3D</span>
         </Link>
 
         <nav className="lusion-desktop-nav" aria-label="主导航">
@@ -83,10 +94,11 @@ export default function Layout() {
               <Link
                 key={item.to}
                 to={item.to}
+                data-cursor="OPEN"
                 aria-current={active ? 'page' : undefined}
                 className={clsx('lusion-desktop-link', active && 'active')}
               >
-                {item.label}
+                <LusionRollingText text={item.label} />
               </Link>
             );
           })}
@@ -108,7 +120,7 @@ export default function Layout() {
             aria-label="打开全站导航目录"
             className="lusion-menu-pill"
           >
-            <span>目录</span>
+            <LusionRollingText text="目录" />
             <span className="lusion-menu-dots" aria-hidden="true">
               <span />
               <span />
@@ -171,10 +183,11 @@ export default function Layout() {
                       <Link
                         key={link.to}
                         to={link.to}
+                        data-cursor="OPEN"
                         onClick={() => setMenuOpen(false)}
                         className={clsx('lusion-drawer-link', active && 'active')}
                       >
-                        <span>{link.label}</span>
+                        <LusionRollingText text={link.label} />
                         <span className="inline-flex items-center gap-2">
                           <span className="lusion-drawer-link-code">{link.code}</span>
                           <ArrowUpRight size={17} aria-hidden="true" />
