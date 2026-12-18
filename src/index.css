@@ -8,6 +8,21 @@
   outline-offset: 3px;
 }
 
+::selection {
+  background: rgb(201 163 98 / 28%);
+  color: var(--app-text);
+}
+
+input,
+textarea {
+  caret-color: var(--app-accent);
+}
+
+a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -64,13 +79,12 @@
 
 @keyframes gold-shine {
   0%, 100% { opacity: 0.4; filter: brightness(1); }
-  50% { opacity: 1; filter: brightness(1.3) drop-shadow(0 0 10px rgba(255,215,0,0.6)); }
+  50% { opacity: 1; filter: brightness(1.3) drop-shadow(0 0 10px rgba(214, 178, 116, 0.55)); }
 }
 .animate-gold-shine {
   animation: gold-shine 2.5s infinite ease-in-out;
 }
 
-/* --- Global & Background --- */
 html,
 body,
 #root {
@@ -121,7 +135,6 @@ html.dark body {
   scrollbar-width: none;
 }
 
-/* --- Functional App Polish --- */
 .app-stage {
   border-radius: 0;
 }
@@ -136,11 +149,10 @@ button:disabled {
 
 @media (min-width: 640px) {
   .app-stage {
-    border-radius: 36px;
+    border-radius: 20px;
   }
 }
 
-/* Subtle, accessible desktop scrollbars instead of hiding all overflow cues. */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -149,15 +161,15 @@ button:disabled {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 108, 92, 0.24);
+  background: rgb(133 99 43 / 26%);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 108, 92, 0.42);
+  background: rgb(133 99 43 / 44%);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgb(214 178 116 / 22%);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgb(214 178 116 / 38%);
 }

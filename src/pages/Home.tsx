@@ -3050,19 +3050,20 @@ export default function Home() {
               transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.standard, ease: MOTION_EASE }}
             >
               <div className="rail-ritual-stage">
-                <p className="rail-ritual-date">{new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</p>
                 <h1 className="rail-ritual-title font-serif">今天，从一张牌开始</h1>
-                <p className="rail-ritual-description">留一点时间，听听自己的心事。</p>
+                <p className="rail-ritual-description">
+                  {new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })} · 留一点时间，听听自己的心事。
+                </p>
                 <div data-pet-stage className="rail-ritual-art">
                   <TarotAtmosphere />
                   {companionPet(clsx('absolute z-30', petStageClass))}
                 </div>
-              </div>
-              <div className="rail-ritual-actions">
-                <button type="button" className="rail-button rail-draw-button w-full" onClick={() => { setFollowUpReadingId(null); handleSend('今日运势', { mode: 'draw' }); }} disabled={isThinking}>
-                  <Sparkles size={18} aria-hidden="true" />{isThinking ? '正在解读…' : '抽一张今日牌'}
-                </button>
-                {visibleMessages.length > 0 && <button type="button" className="mx-auto mt-2 block min-h-11 rounded-xl px-4 text-sm text-apple-text-muted hover:bg-apple-surface-hover" onClick={() => { setConversationOpen(true); window.requestAnimationFrame(() => scrollConversationToBottom('auto')); }}>继续上次解读</button>}
+                <div className="rail-ritual-actions">
+                  <button type="button" className="rail-button rail-draw-button w-full" onClick={() => { setFollowUpReadingId(null); handleSend('今日运势', { mode: 'draw' }); }} disabled={isThinking}>
+                    <Sparkles size={18} aria-hidden="true" />{isThinking ? '正在解读…' : '抽一张今日牌'}
+                  </button>
+                  {visibleMessages.length > 0 && <button type="button" className="rail-ritual-resume" onClick={() => { setConversationOpen(true); window.requestAnimationFrame(() => scrollConversationToBottom('auto')); }}>继续上次解读 →</button>}
+                </div>
               </div>
               <div className="rail-question-entry mx-auto mt-5 w-full max-w-[520px]">
                 {!questionInputOpen && !inputText && !followUpReading ? (

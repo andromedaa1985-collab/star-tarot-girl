@@ -122,23 +122,23 @@ export default function Auth() {
             <div className="mb-5 flex items-center gap-3"><Sparkles size={25} className="text-apple-accent" aria-hidden="true" /><p className="font-serif text-3xl font-semibold">塔罗少女</p><span className="rail-muted">Tarot Girl</span></div>
             <h1 className="text-balance font-serif text-3xl font-medium leading-[1.5] sm:text-4xl">每一段心情，<br className="hidden lg:block" />都可以有迹可循。</h1>
             <p className="rail-body mt-4 max-w-sm text-pretty text-apple-text-muted">让牌迹、日记和那些细小的变化，留在属于你的账户里。</p>
-            <img src="/detail-card-hero.webp" alt="" width="960" height="960" decoding="async" className="mt-8 hidden aspect-square w-64 rounded-t-[44%] rounded-b-2xl object-cover lg:block" />
+            <div className="mt-8 hidden w-64 overflow-hidden rounded-t-[130px] rounded-b-[14px] border border-[#d6b274]/35 bg-[#10131a] p-1.5 shadow-[0_20px_48px_rgba(12,14,20,0.2)] lg:block">
+              <img src="/detail-card-hero.webp" alt="" width="960" height="960" decoding="async" className="aspect-square w-full rounded-t-[124px] rounded-b-[10px] object-cover" />
+            </div>
           </aside>
 
           <section aria-label={authState.status === 'anonymous' || authState.status === 'reauth' ? '邮箱账户登录与注册' : '当前塔罗少女账户'} className="rail-panel mx-auto w-full max-w-[440px] sm:p-8">
             {authState.status === 'verifying' ? (
               <div role="status" aria-live="polite" aria-busy="true">
                 <Loader2 size={32} className="mb-5 animate-spin text-apple-accent" aria-hidden="true" />
-                <p className="rail-eyebrow">正在确认登录状态</p>
-                <h2 className="text-balance font-serif text-3xl font-medium leading-relaxed">接回你的记录</h2>
-                <p className="rail-body mt-6 text-pretty text-apple-text-muted">正在验证当前账户。本机记录会保留，请稍候。</p>
+                <h2 className="text-balance font-serif text-3xl font-semibold leading-relaxed">接回你的记录</h2>
+                <p className="rail-body mt-4 text-pretty text-apple-text-muted">正在确认登录状态，本机记录会保留，请稍候。</p>
               </div>
             ) : authState.status === 'unavailable' ? (
               <div>
                 <AlertCircle size={32} className="mb-5 text-apple-accent" aria-hidden="true" />
-                <p className="rail-eyebrow">账户连接暂时中断</p>
-                <h2 className="text-balance font-serif text-3xl font-medium leading-relaxed">暂时无法确认登录</h2>
-                <p role="alert" className="rail-body mt-6 text-pretty text-apple-text-muted">{authState.message}</p>
+                <h2 className="text-balance font-serif text-3xl font-semibold leading-relaxed">暂时无法确认登录</h2>
+                <p role="alert" className="rail-body mt-4 text-pretty text-apple-text-muted">{authState.message}</p>
                 <p className="rail-muted mt-3">账户和本机记录已保留。网络恢复后可以重试，也可以重新登录。</p>
                 <div className="mt-7 grid gap-3">
                   <button type="button" onClick={retryVerification} className="rail-button w-full">重新验证<ArrowRight size={18} aria-hidden="true" /></button>
@@ -148,8 +148,7 @@ export default function Auth() {
             ) : authState.status === 'ready' ? (
               <div>
                 <CheckCircle2 size={32} className="mb-5 text-apple-accent" aria-hidden="true" />
-                <p className="rail-eyebrow">账户已就绪</p>
-                <h2 className="text-balance break-words font-serif text-3xl font-medium leading-relaxed">欢迎，{authState.session.user.displayName}</h2>
+                <h2 className="text-balance break-words font-serif text-3xl font-semibold leading-relaxed">欢迎，{authState.session.user.displayName}</h2>
                 <p className="rail-muted mt-2 break-all">{authState.session.user.email}</p>
                 <p className="rail-body mt-6 text-pretty text-apple-text-muted">进入应用后，可在设置中同步或恢复云端存档，接着记录你的今天。</p>
                 {notice && <NoticeMessage notice={notice} />}

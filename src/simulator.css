@@ -1,12 +1,12 @@
 .rail-simulator {
-  --simulator-action:oklch(.43 .075 185);
-  --simulator-action-hover:oklch(.38 .075 185);
-  --simulator-action-text:oklch(.99 .004 185);
+  --simulator-action: #14161b;
+  --simulator-action-hover: #242832;
+  --simulator-action-text: #f6f0e4;
 }
 .dark .rail-simulator {
-  --simulator-action:oklch(.77 .075 185);
-  --simulator-action-hover:oklch(.83 .075 185);
-  --simulator-action-text:oklch(.18 .02 185);
+  --simulator-action: #d6b274;
+  --simulator-action-hover: #e2c184;
+  --simulator-action-text: #12141a;
 }
 .rail-simulator-primary.rail-button { min-height:54px; background:var(--simulator-action); color:var(--simulator-action-text); font-size:16px; }
 .rail-simulator-primary.rail-button:hover { background:var(--simulator-action-hover); }
@@ -29,6 +29,6 @@ details[open] > .rail-simulator-disclosure > svg { transform:rotate(180deg); }
 .rail-simulator-preset:hover, .rail-simulator-history-row:hover { background:var(--app-surface-hover); }
 .rail-simulator-error { color:var(--app-text); margin-top:16px; font-size:14px; line-height:1.75; }
 .rail-simulator-loading { display:flex; align-items:center; gap:12px; margin-top:20px; color:var(--app-text-muted); font-size:14px; line-height:1.8; }
-.rail-simulator-branch { min-width:0; padding:24px; border:1px solid var(--app-border); border-radius:24px; background:var(--rail-reading-bg); }
+.rail-simulator-branch { min-width:0; padding:24px; border:1px solid var(--app-border); border-radius:16px; background:var(--rail-reading-bg); }
 .rail-simulator-range { width:100%; min-height:40px; accent-color:var(--simulator-action); cursor:pointer; }
 @media (max-width:639px) { .rail-simulator-form, .rail-simulator-branch { padding:20px; } }

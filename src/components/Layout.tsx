@@ -21,6 +21,15 @@ const navItems = [
   { to: '/app/profile', label: '我的', icon: <User size={20} /> },
 ];
 
+function AstrolabeStar({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeOpacity="0.42" strokeWidth="1" />
+      <path d="M12 2.5L13.7 10.3L21.5 12L13.7 13.7L12 21.5L10.3 13.7L2.5 12L10.3 10.3L12 2.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function Layout() {
   const { theme, setTheme } = useAppContext();
 
@@ -28,7 +37,7 @@ export default function Layout() {
     <div className="rail-app font-sans">
       <motion.aside layoutScroll className="rail-sidebar">
         <NavLink to="/app" className="rail-sidebar-brand">
-          <Sparkles size={26} className="text-apple-gold" aria-hidden="true" />
+          <AstrolabeStar size={24} />
           <span><strong>塔罗少女</strong></span>
         </NavLink>
         <LayoutGroup id="rail-desktop-navigation"><nav aria-label="主导航">

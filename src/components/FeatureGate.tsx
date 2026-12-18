@@ -93,12 +93,11 @@ export function FeatureGate({
     <section className="rail-page bg-apple-bg" aria-labelledby="feature-gate-title">
       <div className="mx-auto flex min-h-full w-full max-w-xl flex-col justify-center">
         <div className="rail-panel sm:p-8">
-        <div className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-apple-border bg-apple-bg text-apple-accent">
-          <LockKeyhole size={25} aria-hidden="true" />
+        <div className="mb-6 flex size-14 items-center justify-center rounded-xl border border-apple-border bg-apple-bg text-apple-accent">
+          <LockKeyhole size={24} aria-hidden="true" />
         </div>
-        <p className="rail-eyebrow text-pretty">{paidCopy.eyebrow}</p>
-        <h1 id="feature-gate-title" className="text-balance font-serif text-3xl font-medium leading-relaxed">{paidCopy.title}</h1>
-        <p className="rail-body mt-4 text-pretty text-apple-text-muted">{paidCopy.desc}</p>
+        <h1 id="feature-gate-title" className="text-balance font-serif text-3xl font-semibold leading-relaxed">{paidCopy.title}</h1>
+        <p className="rail-body mt-3 text-pretty text-apple-text-muted">{paidCopy.desc}</p>
         <div className="mt-7 border-y border-apple-border py-6">
           <h3 className="rail-section-title">解锁后，你可以</h3>
           <ul className="mt-4 space-y-3">

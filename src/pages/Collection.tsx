@@ -49,7 +49,6 @@ export default function Collection() {
       <PageHeader eyebrow="对话里的小惊喜" title="收藏图鉴" description="每次完成对话，都有机会获得一张卡。" backTo="/app/explore" />
       <section className="rail-panel collection-intro" aria-label="我的收藏进度">
         <div className="collection-intro-copy">
-          <p className="rail-eyebrow">我的收藏</p>
           <p className="collection-progress-number">{ownedCards.length}<span> / {COLLECTION_CARDS.length}</span><small>张已发现</small></p>
           <p className="rail-muted">{latest ? `最近获得：${latest.card.name} · ${latest.card.rarity}` : '第一张卡，从一次对话开始。'}</p>
         </div>
