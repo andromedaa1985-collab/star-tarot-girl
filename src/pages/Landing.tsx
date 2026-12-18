@@ -79,7 +79,7 @@ export default function Landing() {
         />
       </Suspense>
 
-      {/* Lusion Right-Edge Scroll Progress & Live 3D Scene Morph Rail */}
+      {/* Lusion Right-Edge Scroll Progress Rail (Desktop >=1024px) */}
       <aside aria-hidden="true" className="lusion-scroll-rail">
         <span className="font-mono text-[10px] tracking-[0.14em] text-apple-text-muted">
           {String(Math.round(scrollProgress * 100)).padStart(2, '0')}%
@@ -91,6 +91,23 @@ export default function Landing() {
           {scrollStageLabel}
         </span>
       </aside>
+
+      {/* Mobile Bottom Floating Scroll-Scene Telemetry Pill (<1024px) */}
+      <div aria-hidden="true" className="lusion-mobile-scroll-pill">
+        <span className="lusion-eyebrow-pill-dot" />
+        <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-apple-text">
+          {scrollStageLabel}
+        </span>
+        <span className="lusion-mobile-scroll-track">
+          <span
+            className="lusion-mobile-scroll-fill"
+            style={{ transform: `scaleX(${Math.max(0.08, scrollProgress)})` }}
+          />
+        </span>
+        <span className="font-mono text-[10px] tracking-[0.1em] text-apple-text-muted">
+          {String(Math.round(scrollProgress * 100)).padStart(2, '0')}%
+        </span>
+      </div>
 
       <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1360px] flex-col px-5 pt-[var(--app-safe-top)] pb-[var(--app-safe-bottom)] sm:px-9 lg:px-12">
         {/* Lusion Floating Header */}
@@ -259,13 +276,13 @@ export default function Landing() {
         </section>
 
         {/* Scroll-Revealed Glass Showcase Chapters (3D background morphs to Violet Vortex here!) */}
-        <section id="ritual" aria-labelledby="ritual-title" className="py-20 sm:py-28">
+        <section id="ritual" aria-labelledby="ritual-title" className="py-16 sm:py-28">
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 28, filter: 'blur(6px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: reducedMotion ? 0 : 0.62, ease: MOTION_EASE }}
-            className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+            className="mb-8 flex flex-col justify-between gap-4 rounded-[26px] border border-apple-border bg-[var(--rail-glass-bg)] p-6 shadow-[var(--lusion-surface-shadow)] backdrop-blur-2xl sm:mb-10 sm:flex-row sm:items-end sm:p-8"
           >
             <div>
               <p className="rail-eyebrow">EXPERIENCE // 交互体验</p>
@@ -329,8 +346,8 @@ export default function Landing() {
           </motion.div>
         </section>
 
-        <footer className="mt-auto flex flex-col gap-3 border-t border-apple-border py-7 text-xs text-apple-text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono tracking-[0.12em]">塔罗少女 TAROT GIRL · REAL-TIME 3D TAROT STUDIO</p>
+        <footer className="mt-auto mb-16 flex flex-col gap-2 rounded-[22px] border border-apple-border bg-[var(--rail-glass-bg)] px-5 py-4 text-xs text-apple-text-muted shadow-[var(--lusion-surface-shadow)] backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between lg:mb-6">
+          <p className="font-mono tracking-[0.12em] text-apple-text">塔罗少女 TAROT GIRL · REAL-TIME 3D TAROT STUDIO</p>
           <p>塔罗是整理思绪的参考。相信你的判断，也允许自己慢慢来。</p>
         </footer>
       </div>

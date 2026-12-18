@@ -1069,7 +1069,7 @@ export default function LusionWebGLStage({
       ref={hostRef}
       aria-label={interactiveStage ? '三维交互雕塑塔罗画布，可拖拽旋转或点击翻转' : undefined}
       aria-hidden={!interactiveStage ? true : undefined}
-      className={`fixed inset-0 h-full w-full ${interactiveStage ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
+      className={`fixed inset-0 z-0 h-full w-full ${interactiveStage ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
     />
   );
 }

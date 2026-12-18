@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "astro-rail-pwa-";
-const CACHE_NAME = `${CACHE_PREFIX}v11-20261218`;
+const CACHE_NAME = `${CACHE_PREFIX}v12-20261218`;
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",

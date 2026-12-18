@@ -3131,7 +3131,7 @@ export default function Home() {
                   transition={{ duration: reducedMotion ? 0 : 0.52, delay: 0.16, ease: MOTION_EASE }}
                   className="lusion-hero-sub"
                 >
-                  拖拽右侧三维牌阵或点击翻面，轻触空白处激起 3D 雕塑引力波纹。选定牌阵，开启今日专属解读。
+                  拖拽三维牌阵或点击翻面，轻触空白处激起 3D 雕塑引力波纹。选定牌阵，开启今日专属解读。
                 </motion.p>
 
                 <motion.div

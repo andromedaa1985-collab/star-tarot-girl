@@ -112,8 +112,8 @@ function LayoutShell() {
 
       {/* Floating Lusion Top Frame Navigation */}
       <header className="lusion-topbar">
-        <div className="flex items-center gap-3">
-          <Link to="/app" className="lusion-brand" data-cursor="HOME">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Link to="/app" className="lusion-brand shrink-0" data-cursor="HOME">
             <span className="lusion-brand-dot" aria-hidden="true" />
             <span className="lusion-brand-name">塔罗少女</span>
             <span className="lusion-brand-sub">TAROT GIRL · 3D</span>
@@ -129,7 +129,8 @@ function LayoutShell() {
               className="lusion-scene-chip"
             >
               <span className="lusion-eyebrow-pill-dot" aria-hidden="true" />
-              <span>{sceneMeta.code} · {sceneMeta.name}</span>
+              <span className="hidden xl:inline">{sceneMeta.code} · {sceneMeta.name}</span>
+              <span className="xl:hidden">{sceneMeta.code.replace('SCENE ', '')} · {sceneMeta.name}</span>
             </motion.span>
           </AnimatePresence>
         </div>
